@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>体験：報告と確認 | 操作パネルの改良</title>
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body class="stage-host">
+<div class="stage-page" data-pane="phone" id="stage-root">
+  <div class="stage-bar">
+    <a href="/">← 参加者のみ</a>
+    <h1>体験：報告と確認</h1>
+    <a href="/admin">管理のみ</a>
+  </div>
+  <div class="stage-mobile-switch" role="group" aria-label="画面の切替">
+    <button type="button" data-stage-pane="phone" aria-pressed="true">スマホ</button>
+    <button type="button" data-stage-pane="admin" aria-pressed="false">管理</button>
+  </div>
+  <div class="stage-layout">
+    <div class="stage-phone-col">
+      <div class="stage-device" aria-label="参加者のスマホ" id="phone-root">
+        <div class="stage-device-status"><span id="phone-clock"></span><span>共同開発DAO</span></div>
+        <div class="stage-screen">
+          <header class="stage-phone-top">
+            <span class="stage-phone-brand">操作パネルの改良</span>
+            <span class="stage-phone-who" id="phone-identity"></span>
+          </header>
+          <div id="phone-status" role="status"></div>
+          <button type="button" class="stage-notice" id="phone-notice" hidden data-stage-open-home aria-hidden="true"></button>
+          <main id="phone-screen" class="stage-phone-body"></main>
+          <nav aria-label="メインメニュー" id="phone-nav"></nav>
+        </div>
+        <div class="stage-device-home" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="stage-pc" aria-label="ケアチームのパソコン" id="admin-root">
+      <div class="stage-pc-bar">
+        <span class="stage-pc-dots" aria-hidden="true"></span>
+        <span>共同開発の管理</span>
+        <label>担当<select id="admin-staff"></select></label>
+      </div>
+      <section class="stage-pc-screen">
+        <nav class="stage-admin-nav" aria-label="管理のメニュー">
+          <button type="button" data-stage-admin="home" aria-current="page">いまの判断</button>
+          <button type="button" data-stage-admin="trace">案件の進み</button>
+          <button type="button" data-stage-admin="trial">ルール・試算</button>
+        </nav>
+        <h2 class="stage-headline" id="stage-headline">佐藤さんの報告はまだ届いていません。</h2>
+        <div id="admin-status" role="status"></div>
+        <div class="stage-admin-workspace">
+          <main id="admin-screen"></main>
+          <aside id="admin-record"></aside>
+        </div>
+        <nav aria-label="管理メニュー（非表示）" id="admin-nav" hidden></nav>
+      </section>
+    </div>
+  </div>
+</div>
+<dialog id="phone-menu"></dialog>
+<dialog id="phone-preview"></dialog>
+<dialog id="admin-menu"></dialog>
+<dialog id="admin-preview"></dialog>
+<script src="history.js"></script>
+<script src="panel.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>

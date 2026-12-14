@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>操作パネルの改良 | 共同開発の管理</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body class="admin">
+<div class="shell">
+<header><div><div class="brand">共同開発の管理</div><div class="meta" id="identity"></div></div><label class="switcher">デモ用の担当者<select id="staff"></select></label><a class="compact" href="/stage">体験（左右同時）</a><button class="compact" data-go="demo">デモ設定</button></header>
+<div id="status" role="status"></div>
+<div class="workspace"><main id="screen"></main><aside id="record"></aside></div>
+<nav aria-label="メインメニュー" id="nav"></nav>
+</div>
+<dialog id="menu"></dialog>
+<dialog id="preview"></dialog>
+<template id="original"><style>:root{--text-body:#18232B;--text-action:#005445;--text-error:#862820;--text-on-dark:#FFFFFF}
+
+:root{color-scheme:light;color:var(--text-body);background:#f0f5f5;font:16px/1.65 "Yu Gothic",Meiryo,sans-serif;--ink:var(--text-body);--accent:var(--text-action);--border:#c8d7d6}
+*{box-sizing:border-box}
+body{margin:0} header{background:#fff;border-bottom:1px solid var(--border)}
+.bar,main{width:min(calc(100% - 32px),1120px);margin:auto}
+.bar{padding:16px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800}.controls,.actions{display:flex;flex-wrap:wrap;gap:10px}.controls label{display:grid;font-size:.85rem}
+main{padding:34px 0 48px}h1,h2,h3,p{margin:0 0 .65rem}
+h1,h2,h3{line-height:1.35;overflow-wrap:anywhere}h1{font:800 clamp(1.65rem,4vw,2.85rem)/1.3 "BIZ UDPGothic",Meiryo,sans-serif}
+h2{font-size:1.35rem}h3{font-size:1.05rem}p,li,dd{overflow-wrap:anywhere}
+.caption,.muted{color:var(--text-body)}.caption{font-size:.86rem}.layout{display:grid;gap:16px;margin-top:22px}
+.panel{min-width:0;background:#fff;border:1px solid var(--border);border-radius:8px;padding:clamp(16px,3vw,28px)}
+.chip{display:inline-block;background:#e4f3ee;color:var(--text-action);font-size:.88rem;font-weight:700;padding:3px 9px;border-radius:4px;margin-bottom:12px}
+button,select,textarea{font:inherit;color:inherit}button,select{min-height:44px;border-radius:5px;border:1px solid var(--border);padding:6px 12px;background:#fff;max-width:100%}
+button{cursor:pointer;font-weight:700}button.primary{background:var(--accent);color:var(--text-on-dark);border-color:var(--accent)}
+button:hover:not(:disabled){border-color:var(--text-action)}button:disabled{cursor:default;color:var(--text-body);background:#e9eeee}
+:focus-visible{outline:3px solid #137d70;outline-offset:3px}
+textarea{display:block;width:100%;min-height:92px;margin:.35rem 0 .75rem;border:1px solid #829b9b;border-radius:5px;padding:8px}
+dl,ul{margin:0}dl div,.entry{padding:.8rem 0;border-bottom:1px solid var(--border)}dt{font-weight:700}dd{margin:0}
+fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}fieldset label{display:block;padding:8px 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px}th,td{padding:8px 4px;text-align:left;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.highlight{animation:highlight 700ms ease-out}.result{animation:appear 180ms ease-out}
+@keyframes highlight{from{background:#bdeadd}to{background:transparent}}@keyframes appear{from{opacity:1}to{opacity:1}}
+@media(min-width:780px){.layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}}
+@media(prefers-reduced-motion:reduce){.highlight,.result{animation:none}}
+</style><p class="bar"><a href="/admin">管理画面に戻る</a>　独立した操作見本です。ここでの変更は保存されません。</p><header><div class="bar"><div><div class="brand">医療機器の共同開発DAO</div><div class="caption">実装前の画面見本 · 架空案件</div></div>
+<div class="controls"><label>デモ専用・役割切替<select id="role"><option>現場調整担当・佐藤</option><option>現場責任者・田中</option><option>運営者・森</option><option>資金支援者・青葉基金</option><option>設計者・伊藤</option><option>工場・北野製作所</option></select></label>
+<label>表示状態<select id="phase"><option>初期表示</option><option>承認後</option><option>議決権付与後</option><option>投票済み</option><option>承認待ち</option><option>差し戻し</option></select></label></div></div></header>
+<main><p class="caption">共同開発案件 / PANEL-01</p><h1>操作パネルの改良</h1>
+<p class="muted">手袋を着けた夜勤スタッフが、押しづらい箇所を検証した案件です。</p>
+<div class="layout"><section class="panel" id="action" aria-label="主な操作"></section>
+<aside class="panel" aria-labelledby="recordTitle"><h2 id="recordTitle">案件の記録</h2><div id="record"></div></aside></div></main>
+</template>
+<script src="sample.js"></script>
+<script src="history.js"></script>
+<script src="panel.js"></script>
+</body></html>
