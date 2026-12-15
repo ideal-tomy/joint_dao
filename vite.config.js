@@ -10,8 +10,8 @@ const root = dirname(fileURLToPath(import.meta.url));
 const routeMap = {
   '/': '/stage.html',
   '/stage': '/stage.html',
-  '/participant': '/index.html',
-  '/family': '/index.html',
+  '/participant': '/participant.html',
+  '/family': '/participant.html',
   '/admin': '/admin.html',
 };
 
@@ -39,9 +39,12 @@ function copyLegacyScripts() {
   return {
     name: 'copy-legacy-scripts',
     writeBundle(options) {
+      const dir = options.dir;
       for (const name of legacyScripts) {
-        copyFileSync(resolve(root, name), resolve(options.dir, name));
+        copyFileSync(resolve(root, name), resolve(dir, name));
       }
+      // Vercel は存在する index.html を / より優先するため、ルートは体験画面にする。
+      copyFileSync(resolve(dir, 'stage.html'), resolve(dir, 'index.html'));
     },
   };
 }
@@ -98,7 +101,7 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       input: {
-        main: resolve(root, 'index.html'),
+        participant: resolve(root, 'participant.html'),
         admin: resolve(root, 'admin.html'),
         stage: resolve(root, 'stage.html'),
       },

@@ -2,13 +2,15 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 
 const routes = {
-  '/': 'index.html',
-  '/family': 'index.html',
+  '/': 'stage.html',
+  '/participant': 'participant.html',
+  '/family': 'participant.html',
   '/admin': 'admin.html',
   '/stage': 'stage.html',
 };
 const allowed = new Set([
   ...Object.values(routes),
+  'index.html',
   'panel.js', 'panel.css', 'history.js', 'sample.js',
   'stage.js', 'stage.css',
 ]);

@@ -6,13 +6,12 @@
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/admin/", "destination": "/admin.html" },
-    { "source": "/", "destination": "/stage.html" },
     { "source": "/stage", "destination": "/stage.html" },
     { "source": "/stage/", "destination": "/stage.html" },
-    { "source": "/participant", "destination": "/index.html" },
-    { "source": "/participant/", "destination": "/index.html" },
-    { "source": "/family", "destination": "/index.html" },
-    { "source": "/family/", "destination": "/index.html" }
+    { "source": "/participant", "destination": "/participant.html" },
+    { "source": "/participant/", "destination": "/participant.html" },
+    { "source": "/family", "destination": "/participant.html" },
+    { "source": "/family/", "destination": "/participant.html" }
   ],
   "headers": [
     {
