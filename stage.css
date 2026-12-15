@@ -144,14 +144,14 @@
 
 .stage-device {
   width: 390px;
-  height: min(744px, 100%);
+  height: min(844px, 100%);
   max-height: 100%;
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 10px 12px;
-  border-radius: 36px;
+  gap: 4px;
+  padding: 8px 8px 8px;
+  border-radius: 32px;
   background: #172d43;
   color: var(--text-on-dark);
 }
@@ -177,10 +177,10 @@
   flex-direction: column;
   margin: 0;
   box-sizing: border-box;
-  padding: 12px 18px 14px;
+  padding: 4px 4px 6px;
   background: #f7faf8;
   color: var(--text-body);
-  border-radius: 26px;
+  border-radius: 22px;
   overflow: hidden;
   position: relative;
 }
@@ -193,19 +193,23 @@
   background: var(--text-on-dark);
 }
 
+.stage-device[data-view="home"] .stage-phone-top {
+  display: none;
+}
+
 .stage-phone-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 10px;
   min-width: 0;
-  min-height: 52px;
-  margin: 0 0 8px;
-  padding: 10px 12px;
+  min-height: 44px;
+  margin: 0 4px 8px;
+  padding: 6px 10px;
   background: #fff;
   border: 1px solid #cddbd7;
-  border-radius: 16px;
+  border-radius: 12px;
   flex: none;
   box-sizing: border-box;
 }
@@ -257,9 +261,15 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable both-edges;
+  scrollbar-width: none;
   box-sizing: border-box;
-  padding: 4px 2px 8px;
+  padding: 4px 12px 8px;
+}
+
+.stage-device #phone-screen.stage-phone-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .stage-device .shell,
@@ -278,17 +288,21 @@
   display: none;
 }
 
-.stage-device nav {
+.stage-device #phone-nav button {
+  min-height: 56px;
+}
+
+.stage-device nav:not(.home-grid) {
   position: static;
   inset: auto;
   left: auto;
   right: auto;
   bottom: auto;
-  width: 100%;
+  width: auto;
   max-width: 100%;
   min-width: 0;
-  margin: 8px 0 0;
-  border-radius: 16px;
+  margin: 4px 8px 2px;
+  border-radius: 14px;
   flex: none;
   box-sizing: border-box;
 }
@@ -308,9 +322,9 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  width: 100%;
-  margin: 0 0 12px;
-  padding: 12px 14px;
+  width: auto;
+  margin: 0 8px 8px;
+  padding: 10px 12px;
   border: 0;
   border-radius: 12px;
   background: #fff1d7;
@@ -318,6 +332,14 @@
   font-weight: 800;
   text-align: left;
   animation: stage-arrive .45s ease;
+}
+
+.stage-notice[hidden] {
+  display: none !important;
+  margin: 0;
+  padding: 0;
+  height: 0;
+  min-height: 0;
 }
 
 .stage-notice small {
@@ -388,44 +410,62 @@
   color: var(--text-body);
 }
 
-.stage-admin-nav {
+.stage-pc .stage-admin-nav {
+  position: static;
+  inset: auto;
   display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
   flex-wrap: wrap;
+  grid-template-columns: none;
+  gap: 0;
+  width: auto;
+  max-width: none;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: #fff;
 }
 
 .stage-admin-nav button {
   min-height: 44px;
   margin: 0;
   padding: 8px 14px;
-  border-radius: 10px;
-  border: 1px solid #9bb0a5;
-  background: #fff;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
   color: var(--text-body);
   font-weight: 750;
   width: auto;
+  display: inline-flex;
+  align-items: center;
 }
 
 .stage-admin-nav button[aria-current=page] {
-  background: var(--text-action);
-  border-color: var(--text-action);
-  color: var(--text-on-dark);
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--text-action);
+  color: var(--text-action);
 }
 
 .stage-headline {
-  margin: 0 0 8px;
-  font-size: 22px;
-  line-height: 1.45;
-  color: var(--text-body);
-  font-family: "BIZ UDPGothic", Meiryo, sans-serif;
+  display: none;
 }
 
 .stage-admin-workspace {
+  display: block;
+}
+
+.stage-admin-workspace:has(#admin-record > *) {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+
+#admin-record:empty {
+  display: none;
 }
 
 .stage-admin-workspace main {
@@ -500,7 +540,26 @@
 }
 
 @media (max-width: 1099px) {
-  .stage-mobile-switch { display: flex; }
+  .stage-demo-bar { padding: 6px 10px; gap: 6px; min-height: 0; }
+  .stage-demo-bar h1 { font-size: 15px; }
+  .stage-demo-controls { gap: 6px; }
+  .stage-demo-controls select,
+  .stage-demo-controls button { min-height: 36px; }
+  .stage-mobile-switch { display: flex; padding: 4px 8px; }
+  .stage-mobile-switch button { min-height: 36px; }
+  .stage-layout { padding: 4px; gap: 4px; }
+  .stage-device { padding: 6px; gap: 2px; }
+  .stage-device-status { min-height: 16px; padding-top: 0; font-size: 12px; }
+  .stage-screen { padding: 2px 2px 4px; }
+  .stage-device #phone-nav { margin: 2px 6px 0; padding: 0 2px; }
+  .stage-device #phone-nav button { min-height: 52px; padding-top: 2px; padding-bottom: 2px; }
+  .stage-device .home-profile,
+  .stage-device .home-metrics,
+  .stage-device .home-task,
+  .stage-device nav.home-grid { margin-bottom: 8px; }
+  .stage-device .home-metrics button { min-height: 68px; padding-top: 6px; padding-bottom: 6px; }
+  .stage-device .home-task { padding: 6px 10px; gap: 4px; }
+  .stage-device .home-appbar { height: 36px; margin-bottom: 0; }
 
   .stage-layout {
     grid-template-columns: minmax(0, 1fr);

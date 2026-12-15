@@ -36,7 +36,7 @@ fs.mkdirSync('検証画像',{recursive:true});
  await task(p);await check(p,'empty-input');await text(p,'   ');await submit(p);await check(p,'blank-error');await text(p,'夜勤の手袋着用試験では、隣のボタンにも触れることがありました。');
  await attach(p);await go(p,'clear-file');assert.equal(await p.inputValue('input[type=file]'),'');await attach(p);
  await check(p,'report',true);await submit(p);await wait(p,'[data-go^="quote:report"]');
- await a.getByText('新しい検証報告が届きました').waitFor();await openReview();await check(a,'review',true);
+ await a.getByText('検証報告が届いています').waitFor();await openReview();await check(a,'review',true);
  await text(a,'試行回数を教えてください。');await a.click('[value=return]');await wait(p,'[data-go="write:report"]');
  await go(p,'write:report');await text(p,'手袋を着けて10回試し、2回は隣のボタンにも触れました。');await submit(p);
  await wait(p,'[data-go^="quote:report"]');await p.reload();
@@ -83,7 +83,7 @@ fs.mkdirSync('検証画像',{recursive:true});
   await go(p,'home');await p.locator('.home-entry[data-go="docs"]').click();await check(p,'docs');
   await go(p,'me');await check(p,'me');
  }
- await go(a,'home');await a.locator('#record [data-go^="report:"], #screen [data-go^="report:"]').first().click();assert.equal(await read(),stored);
+ await go(a,'trace');await a.locator('#screen [data-go^="report:"]').first().click();assert.equal(await read(),stored);
  await role(p,'aoba');await go(p,'agenda');assert.equal(await p.locator('[name=choice]').count(),0);
  await go(p,'home');await task(p);await twice(p.locator('[data-action=book] button'));await p.getByText(/残り0枠/).first().waitFor();
  const s=JSON.parse(await read());assert.equal(s.decisions.length,2);assert.equal(s.vote.used,1);assert.equal(s.vote.doc,'comparison-v2');assert.equal(s.booking.slots,1);assert.equal(s.checks.length,1);assert.notEqual(s.checks[0].prototypeDesign,s.vote.doc);assert.equal(s.thanks.length,1);

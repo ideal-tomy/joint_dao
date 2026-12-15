@@ -54,25 +54,6 @@
     adminApp?.setAsOf(at);
   }
 
-  function judgeHeadline() {
-    if (!adminApp) return '佐藤さんの検証報告は、まだ届いていません。';
-    const data = adminApp.getData();
-    const r = adminApp.rights('tanaka');
-    const sato = adminApp.rights('sato');
-    if (session.adminTab === 'rules') return '試算は確定したポイントと議決権を変えません。';
-    if (data.vote) return '試作案の投票を受け付けました。試作後の確認に進めます。';
-    if (data.grant) return '佐藤さんに、試作案で使える1票が付きました。';
-    if (PanelHistory.adoption(data)) return '改善案を記録しました。投票権はこれから付与します。';
-    if (r.approved) return '10点を確定しました。改善案の記録はこれからです。';
-    if (r.decision?.result === 'return') return '差し戻しの理由を、本人のスマホへ送りました。';
-    if (r.report && !r.decision) return '検証報告が届いています。確認するまでポイントは付きません。';
-    if (data.agendaOpenedFrom) return '意見を議題にしました。票がある人だけが投票できます。';
-    if ((data.opinions || []).length) return '意見が届いています。2人が賛同すると議題になります。';
-    if (data.thanks?.length && !r.report) return '感謝や連絡は履歴に残ります。ポイントや票は増えません。';
-    if (sato.canReport || !r.report) return '佐藤さんの検証報告は、まだ届いていません。';
-    return '案件の判断を、右側で確認します。';
-  }
-
   function syncChrome() {
     const root = document.getElementById('stage-root');
     root.dataset.pane = session.pane;
@@ -83,8 +64,6 @@
       if (btn.dataset.stageAdmin === session.adminTab) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
-    const headline = document.getElementById('stage-headline');
-    if (headline) headline.textContent = judgeHeadline();
     const clockEl = document.getElementById('phone-clock');
     if (clockEl) clockEl.textContent = clock();
     const asof = document.getElementById('stage-asof');

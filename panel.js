@@ -27,17 +27,24 @@ const icons = {
   agenda:'<path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   chat:'<path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h5"/>',
   me:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>'
+  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  report:'<path d="M9 3.5h6v2H9z"/><path d="M8 4h8a1 1 0 0 1 1 1v15H7V5a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h4"/><path d="M15 16.5l1.5 1.5 3-3"/>',
+  ballot:'<path d="M4 9h11v11H4z"/><path d="M7 13h5M7 16h3"/><path d="M16 6h5v12h-6"/><path d="M17.5 9.5h2"/>',
+  idea:'<path d="M9 18h6M10 21h4"/><path d="M12 2.5a6 6 0 0 0-3.4 10.9c.5.5 1 1.2 1 2h4.8c0-.8.5-1.5 1-2A6 6 0 0 0 12 2.5z"/>',
+  chart:'<path d="M4 19V5M4 19h16"/><path d="M7.5 15.5 11 11l3 2.2 4.5-6"/>',
+  folder:'<path d="M3 7.5h5.5L11 10h10v10H3z"/>',
+  merit:'<circle cx="8" cy="8" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M3.8 19c.5-2.5 2.1-4 4.2-4s3.7 1.5 4.2 4M11.8 19c.5-2.5 2.1-4 4.2-4s3.7 1.5 4.2 4"/>',
+  pact:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/>'
 };
 const homeEntries = [
-  ['活動報告','entry-report','reports','✓'],
-  ['投票','entry-agenda','agenda','◉'],
-  ['改善提案','entry-improve','improve','＋'],
-  ['開発状況','entry-trace','trace','↗'],
-  ['チャット','entry-chat','chat','…'],
-  ['共有資料','entry-docs','docs','▤'],
-  ['貢献実績','entry-merit','merit','☆'],
-  ['参加条件','entry-pact','pact','≡']
+  ['活動報告','entry-report','reports','report'],
+  ['投票','entry-agenda','agenda','ballot'],
+  ['改善提案','entry-improve','improve','idea'],
+  ['開発状況','entry-trace','trace','chart'],
+  ['チャット','entry-chat','chat','chat'],
+  ['共有資料','entry-docs','docs','folder'],
+  ['貢献実績','entry-merit','merit','merit'],
+  ['参加条件','entry-pact','pact','pact']
 ];
 const icon = name => '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + icons[name] + '</svg></span>';
 const screen = el.screen || document.querySelector('#screen');
@@ -156,9 +163,21 @@ function render(focus = false) {
     : (view === 'agenda' || view === 'confirm') ? 'agenda'
     : view === 'demo' ? ''
     : 'progress';
-  nav.innerHTML = [['home','ホーム'],['progress','進捗'],['agenda','投票'],['chat','チャット'],['me','マイページ']]
-    .map(([route,label]) => '<button type="button" data-go="' + (route === 'progress' ? 'trace' : route) + '"' +
-      (route === tab ? ' aria-current="page"' : '') + '>' + icon(route === 'progress' ? 'progress' : route) + escape(label) + '</button>').join('');
+  if (admin && !stageMode) {
+    const adminTab = view === 'trace' || view === 'check' ? 'trace'
+      : view === 'merit' ? 'merit'
+      : view === 'agenda' || view === 'confirm' ? 'agenda'
+      : view === 'people' || view === 'pact' ? 'people'
+      : view === 'trial' ? 'trial'
+      : 'home';
+    nav.innerHTML = [['home','概要'],['trace','開発状況'],['merit','貢献評価'],['agenda','投票'],['people','参加者'],['trial','評価ルール']]
+      .map(([route, label]) => '<button type="button" data-go="' + route + '"' +
+        (route === adminTab ? ' aria-current="page"' : '') + '>' + escape(label) + '</button>').join('');
+  } else {
+    nav.innerHTML = [['home','ホーム'],['progress','進捗'],['agenda','投票'],['chat','チャット'],['me','マイページ']]
+      .map(([route,label]) => '<button type="button" data-go="' + (route === 'progress' ? 'trace' : route) + '"' +
+        (route === tab ? ' aria-current="page"' : '') + '>' + icon(route === 'progress' ? 'progress' : route) + escape(label) + '</button>').join('');
+  }
   if (focus) {
     if(!stageMode)window.scrollTo(0,0); else screen.scrollTop=0;
     const heading = screen.querySelector('h1, .home-project');
@@ -210,6 +229,19 @@ function stageLabel() {
   return '検証';
 }
 
+function phaseShort() {
+  return {
+    検証:'現場検証',
+    確認待ち:'報告の確認',
+    確認:'報告の確認',
+    改善案:'改善案の採用',
+    投票受付中:'試作案の投票',
+    採決済み:'試作案の投票',
+    試作:'試作・共有',
+    成果確認:'成果の確認'
+  }[stageLabel()] || stageLabel();
+}
+
 function homeView(r) {
   if (admin) return overviewView(r);
   const [label, action, route] = taskFor(r);
@@ -229,24 +261,26 @@ function homeView(r) {
   const highlight = emphasize && r.votes;
   emphasize = false;
   const profile = people[person];
-  return '<section class="home-hero">' +
-    '<p class="home-project">医療機器 共同開発プロジェクト</p>' +
-    '<div class="home-who"><span class="home-avatar" aria-hidden="true">' + escape(profile[0].slice(0,1)) + '</span>' +
+  const notices = updates.length
+    ? section('お知らせ', list(updates.slice(0,3).map(item => btn(item.content, item.route, 'link')), ''))
+    : '';
+  return (stageMode ? '<header class="home-appbar"><p class="home-app-title">医療機器共同開発</p></header>' : '') +
+    '<div class="home-profile"><span class="home-avatar" aria-hidden="true">' + escape(profile[0].slice(0,1)) + '</span>' +
     '<div><p class="home-name">' + escape(profile[0]) + 'さん</p><p class="home-role">' + escape(profile[1]) + '・' + escape(profile[2]) + '</p></div></div>' +
     '<div class="home-metrics" role="group" aria-label="貢献の概要">' +
-    '<div><span>貢献実績</span><strong>' + m.activities + '件</strong></div>' +
-    '<div><span>ポイント</span><strong>' + m.points + 'pt</strong></div>' +
-    '<div><span>投票できる議題</span><strong>' + m.ballots + '件</strong></div></div></section>' +
-    btn('貢献実績・権利を確認する','merit','link home-rights') +
+    '<button type="button" data-go="merit"><span>貢献実績</span><strong>' + m.activities + '件</strong></button>' +
+    '<button type="button" data-go="merit"><span>ポイント</span><strong>' + m.points + 'pt</strong></button>' +
+    '<button type="button" data-go="agenda"><span>投票できる議題</span><strong>' + m.ballots + '件</strong></button></div>' +
     '<section class="task home-task' + (highlight ? ' changed' : '') + '"><div class="home-task-head"><h1>対応が必要なこと</h1>' +
-    (label ? '<span class="home-count">1件</span>' : '') + '</div><p>' + escape(label) + '</p>' + forward(action, route) + '</section>' +
-    '<nav class="home-grid" aria-label="機能">' + homeEntries.map(([labelText, cls, go, mark]) =>
-      '<button type="button" class="home-entry ' + cls + '" data-go="' + go + '"><span class="home-entry-icon" aria-hidden="true">' + mark + '</span>' + escape(labelText) + '</button>'
+    (label ? '<span class="home-count">1件</span>' : '') + '</div>' +
+    '<button type="button" class="primary" data-go="' + escape(route) + '">' + escape(action) + '</button></section>' +
+    '<nav class="home-grid" aria-label="機能">' + homeEntries.map(([labelText, cls, go, glyph]) =>
+      '<button type="button" class="home-entry ' + cls + '" data-go="' + go + '"><span class="home-entry-icon" aria-hidden="true">' + icon(glyph) + '</span><span class="home-entry-label">' + escape(labelText) + '</span></button>'
     ).join('') + '</nav>' +
-    '<section class="home-project-card"><div class="home-project-head"><h2>参加中のプロジェクト</h2>' + btn('詳細を見る','trace','link') + '</div>' +
-    '<button type="button" class="home-project-row" data-go="trace"><span class="home-thumb" aria-hidden="true"></span><span><strong>操作パネルの改良</strong>' +
-    '<small>現在：' + escape(stageLabel()) + '</small><span class="home-bar" aria-hidden="true"><i style="width:' + progressPercent() + '%"></i></span></span></button></section>' +
-    section('お知らせ', list(updates.slice(0,3).map(item => btn(item.content, item.route, 'link')), '新しいお知らせはありません。'));
+    '<section class="home-project-card"><h2>参加中のプロジェクト</h2>' +
+    '<button type="button" class="home-project-row" data-go="trace"><span><strong>操作パネルの改良</strong>' +
+    '<small>現在の工程：' + escape(phaseShort()) + '</small></span></button></section>' +
+    notices;
 }
 function progressPercent() {
   const steps = [data.reports.length, data.decisions.some(d => d.result === 'approve'), H.adoption(data), data.vote, data.docs.some(d => d.by === 'kitano'), data.checks?.length];
@@ -359,50 +393,68 @@ function stageSteps() {
   ];
 }
 
-function overviewView(r) {
-  const stats = H.evaluate(data, asOf, 100);
-  const waiting = data.reports.filter(rep => {
-    const d = decisionFor(data, rep.id);
-    return visibleAt(rep) && !d;
-  }).length;
-  const voting = (data.grant && !data.vote) || data.agendaOpenedFrom ? 1 : 0;
-  const steps = stageSteps();
-  const current = steps.findIndex(([, st]) => !['完了','確認済み','記録済み','採決済み','資料共有済み'].includes(st));
-  const idx = current < 0 ? steps.length - 1 : current;
-  return '<h1 class="sr-only">概要</h1><p class="overview-title">操作パネルの改良プロジェクト</p>' +
-    '<div class="overview-stats">' +
-    [['参加企業・機関','6'],['活動報告', data.reports.filter(visibleAt).length + '件'],['確認待ち', waiting + '件'],['投票中', voting + '件']]
-      .map(([k,v]) => '<div><span>' + k + '</span><strong>' + v + '</strong></div>').join('') + '</div>' +
-    section('開発工程','<ol class="stage-steps">' + steps.map(([name, st], i) =>
-      '<li class="' + (i <= idx ? 'is-done' : '') + (i === idx ? ' is-current' : '') + '"><span>' + escape(name) + '</span><small>' + escape(st) + '</small></li>'
-    ).join('') + '</ol>') +
-    section('確認・承認', (() => {
-      if (r.report && !r.decision && visibleAt(r.report)) {
-        return '<div class="review-card"><p><strong>新しい検証報告が届きました</strong></p><p class="meta">' + nameOf(r.report.by) + 'さん・' + escape(r.report.text.slice(0,40)) + '</p>' +
-          '<p class="meta">添付資料' + (r.report.doc ? '1' : '0') + '件　確認待ち</p>' + forward('報告を確認する', reportRoute(r.report)) + '</div>';
-      }
-      if (r.canAdopt) return '<div class="review-card"><p><strong>改善案の採用を記録できます</strong></p>' + forward('改善案の採用を記録する', reportRoute(r.report)) + '</div>';
-      if (r.canGrant) return '<div class="review-card"><p><strong>投票権を付与できます</strong></p>' + forward('投票権を付与する', reportRoute(r.report)) + '</div>';
-      if (r.canCheck) return '<div class="review-card"><p><strong>試作後の使いやすさを記録できます</strong></p>' + forward('試作後の結果を記録する', 'check') + '</div>';
-      return '<p>いま確認する報告はありません。</p>';
-    })()) +
-    section('参加者の貢献実績', contributorBars(stats)) +
-    '<section class="ai-card"><h2>AIによる評価制度の改善提案</h2>' +
-    '<p>活動時の評価と、その後に確認された成果を比較します。</p>' +
-    '<p>長期的な貢献を評価するための条件を検討できます。提案であり、ルールは自動では変わりません。</p>' +
-    (r.report && ['tanaka','mori'].includes(person) ? forward('改善案を見る','trial') : '<p class="meta">報告があるときに試算を開けます。</p>') + '</section>';
+function overviewNotice(r) {
+  const alert = (title, detail, action) => '<div class="overview-alert"><strong>' + title + '</strong>' +
+    (detail ? '<p>' + detail + '</p>' : '') + '</div>' + (action || '');
+  if (r.report && !r.decision && visibleAt(r.report)) {
+    return alert('検証報告が届いています', '担当：' + escape(nameOf(r.report.by)) + 'さん（' + escape(people[r.report.by][1]) + '）',
+      forward('報告を確認する', reportRoute(r.report)));
+  }
+  if (r.canAdopt) return alert('改善案の採用を記録できます', '確認済みの報告について、次の試作課題を記録します。',
+    forward('改善案の採用を記録する', reportRoute(r.report)));
+  if (r.canGrant) return alert('投票権を付与できます', '改善案は記録済みです。佐藤さんの票はまだありません。',
+    forward('投票権を付与する', reportRoute(r.report)));
+  if (r.canCheck && !(data.checks || []).some(visibleAt)) return alert('試作後の使いやすさを記録できます', '投票した案の使い勝手を、現場で確認します。',
+    forward('試作後の結果を記録する', 'check'));
+  if ((data.checks || []).some(visibleAt)) return alert('試作後の確認を記録しました', '確定したポイントは、この記録では変わりません。', btn('開発状況を見る', 'trace', 'link'));
+  if (data.vote && visibleAt(data.vote)) return alert('試作案の投票を受け付けました', '選択：' + escape(choices[data.vote.choice]), btn('投票の内容を見る', 'agenda', 'link'));
+  if (data.grant && visibleAt(data.grant)) return alert('佐藤さんに、試作案で使える1票が付きました', '議題は、次に試す操作（P-01）です。', btn('投票の受付を見る', 'agenda', 'link'));
+  if (H.adoption(data) && visibleAt(H.adoption(data))) return alert('改善案を記録しました', '投票権は、まだ付与していません。', btn('開発状況を見る', 'trace', 'link'));
+  if (r.approved) return alert('検証報告を確認し、10ptを確定しました', '佐藤さん（' + escape(people.sato[1]) + '）', btn('検証報告を開く', reportRoute(r.report), 'link'));
+  if (r.decision?.result === 'return') return alert('検証報告を差し戻しました', '修正を待っています。', btn('検証報告を開く', reportRoute(r.report), 'link'));
+  return alert('現場の検証報告を待っています', '担当：佐藤さん（' + escape(people.sato[1]) + '）', btn('担当者・報告状況を確認する', 'people', 'link'));
 }
 
-function contributorBars(stats) {
-  const honest = [
-    ['佐藤（現場検証）', stats.confirmed > 0 ? stats.confirmed + 'pt' : '未確認'],
-    ['伊藤（設計）', data.docs.some(d => d.by === 'ito' && visibleAt(d)) ? '提供記録あり' : '未確認'],
-    ['北野製作所', data.docs.some(d => d.by === 'kitano' && visibleAt(d)) ? '提供記録あり' : '未確認'],
-    ['青葉基金', data.funding ? (data.booking ? '説明会申込済み' : '支援確認・枠あり') : '未確認']
+function recentActivity() {
+  const rows = timeline().filter(item => Date.parse(item.at) <= asOf).slice(-4).reverse();
+  if (!rows.length) return '<p>まだ活動はありません。</p>';
+  return '<ul class="activity-list">' + rows.map(item => {
+    const body = '<span class="activity-mark" aria-hidden="true">' + escape(nameOf(item.by).slice(0, 1)) + '</span><span><strong>' +
+      escape(nameOf(item.by)) + '</strong><small>' + escape(item.title) + '</small></span>';
+    return item.route
+      ? '<li><button type="button" class="activity-open" data-go="' + escape(item.route) + '">' + body + '</button></li>'
+      : '<li>' + body + '</li>';
+  }).join('') + '</ul>';
+}
+
+function overviewView(r) {
+  const waiting = data.reports.filter(rep => visibleAt(rep) && !decisionFor(data, rep.id)).length;
+  const voting = (data.grant && !data.vote) || data.agendaOpenedFrom ? 1 : 0;
+  const steps = stageSteps();
+  const names = ['現場検証','報告の確認','改善案の採用','試作案の投票','試作・共有','成果の確認'];
+  const current = steps.findIndex(([, st]) => !['完了','確認済み','記録済み','採決済み','資料共有済み'].includes(st));
+  const idx = current < 0 ? steps.length - 1 : current;
+  const figures = [
+    ['参加企業・機関', '6', '組織'],
+    ['活動報告', String(data.reports.filter(visibleAt).length), '件'],
+    ['確認待ち', String(waiting), '件'],
+    ['投票受付中', String(voting), '件']
   ];
-  return '<ul class="contrib-list">' + honest.map(([name, val]) =>
-    '<li><span>' + escape(name) + '</span><strong>' + escape(val) + '</strong></li>'
-  ).join('') + '</ul>';
+  const ruleButton = r.report && ['tanaka','mori'].includes(person)
+    ? btn('評価ルールを見る', 'trial', 'primary')
+    : btn('貢献評価を見る', 'merit', 'primary');
+  return '<header class="overview-head"><div><p class="overview-kicker">プロジェクト概要</p><h1>操作パネルの改良</h1></div>' +
+    '<p class="overview-phase">' + escape(phaseShort()) + '</p></header>' +
+    '<div class="overview-stats">' + figures.map(([k, n, unit]) =>
+      '<div><span>' + k + '</span><strong>' + n + '<em>' + unit + '</em></strong></div>').join('') + '</div>' +
+    '<section class="overview-card"><h2>開発工程</h2><ol class="step-figure">' + steps.map(([, st], i) =>
+      '<li class="' + (i < idx ? 'is-done' : '') + (i === idx ? ' is-current' : '') + '"><span class="step-mark">' + (i + 1) +
+      '</span><span class="step-name">' + names[i] + '</span><span class="step-state">' + escape(st) + '</span></li>'
+    ).join('') + '</ol></section>' +
+    '<div class="overview-split"><section class="overview-card"><h2>対応・確認事項</h2>' + overviewNotice(r) + '</section>' +
+    '<section class="overview-card"><h2>最近の活動</h2>' + recentActivity() + '</section></div>' +
+    '<section class="overview-next"><div><h2>貢献評価・長期成果の確認</h2><p>活動報告が承認されると、貢献実績と評価の根拠を確認できます。</p></div>' +
+    ruleButton + '</section>';
 }
 
 function docView(r,id) {
@@ -848,24 +900,13 @@ function docSelect(name,title,owner){
   const docs=data.docs.filter(d=>d.by===owner&&d.source.startsWith('post:'));
   return `<label class="field">${title}<select name="${name}" required>${docs.map(d=>`<option value="${escape(d.id)}">${escape(d.name)} ・ ${escape(d.version)}</option>`).join('')}</select></label>`;
 }
-function adminView(r){
+function adminView(){
   if(staffEl){
     staffEl.innerHTML=Object.entries(people).map(([id,p])=>`<option value="${id}" ${person===id?'selected':''}>${p[0]} ／ ${p[2]}</option>`).join('');
   }
   if(!recordEl) return;
-  const stats=H.evaluate(data,asOf,100);
-  const label=r.report?r.approved?'確認済み':r.decision?'差し戻し':'確認待ち':'未提出';
-  recordEl.innerHTML=section('いまの状況',`<dl class="summary">
-   <div><dt>検証報告</dt><dd>${label}</dd></div>
-   <div><dt>佐藤さんの活動実績</dt><dd>${+stats.approved}件</dd></div>
-   <div><dt>ポイント</dt><dd>${stats.confirmed}pt</dd></div>
-   <div><dt>改善案</dt><dd>${stats.adopted?'記録済み':'未記録'}</dd></div>
-   <div><dt>試作案の投票</dt><dd>${data.vote?'投票済み ・ ':''}残り${stats.votes}票</dd></div>
-   <div><dt>試作後の変化</dt><dd>${stats.actual==='未確認'?'未確認':stats.actual}${stats.hold?'（要再確認）':''}</dd></div>
-  </dl><div class="stack">${r.report?btn('検証報告を開く',reportRoute(r.report)):''}
-   ${btn('開発状況を見る','trace')}
-   ${btn('参加者を見る','people')}
-   ${r.report&&['tanaka','mori'].includes(person)?btn('評価ルールを試す','trial'):''}</div>`);
+  if(page.split(':')[0]==='trial') return;
+  recordEl.replaceChildren();
 }
 
 function timeline(){
