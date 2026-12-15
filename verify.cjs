@@ -42,7 +42,7 @@ fs.mkdirSync('検証画像',{recursive:true});
  await wait(p,'[data-go^="quote:report"]');await p.reload();
  await role(p,'ito');await task(p);await p.locator('[data-go^="quote:report"]').click();
  await text(p,'どのボタンが押しづらかったですか？');await submit(p);await wait(p,'[data-go^="quote:chat"]');
- await role(p,'sato');await go(p,'chat');await p.locator('[data-go^="quote:chat"]').click();await text(p,'写真の右側のボタンです。');await attach(p);await submit(p);await wait(p,'.list article');
+ await role(p,'sato');await go(p,'chat');await p.locator('[data-go^="quote:chat"]').click();await text(p,'写真の右側のボタンです。');await attach(p);await submit(p);await wait(p,'.chat-thread article');
  await check(p,'chat',true);await role(p,'ito');await task(p);await p.locator('[data-go^="thank:"]').click();
  await text(p,'夜勤の皆さんとの調整、ありがとうございました。');await submit(p);await wait(p,'[data-go^="quote:report"]');
  await role(p,'sato');await go(a,'home');await openReview();await text(a,'試行回数と写真を確認しました。');
