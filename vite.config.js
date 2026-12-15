@@ -8,10 +8,11 @@ const legacyScripts = ['history.js', 'panel.js', 'sample.js', 'stage.js'];
 const root = dirname(fileURLToPath(import.meta.url));
 
 const routeMap = {
-  '/': '/index.html',
+  '/': '/stage.html',
+  '/stage': '/stage.html',
+  '/participant': '/index.html',
   '/family': '/index.html',
   '/admin': '/admin.html',
-  '/stage': '/stage.html',
 };
 
 function routeMiddleware() {

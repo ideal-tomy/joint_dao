@@ -10,8 +10,10 @@
 <body class="stage-host">
 <div class="stage-page" data-pane="phone" id="stage-root">
   <div class="stage-bar stage-demo-bar">
-    <a href="/">参加者のみ</a>
-    <h1>医療機器共同開発DAO</h1>
+    <div class="stage-title">
+      <h1>医療機器の共同開発</h1>
+      <p>現場の気づきを持ち寄り、改善案を決めて、試作後まで確かめます。</p>
+    </div>
     <div class="stage-demo-controls">
       <label>左の人物<select id="stage-phone-person"></select></label>
       <label>右の担当<select id="admin-staff"></select></label>
@@ -27,7 +29,6 @@
         <option value="vote">投票まで</option>
       </select></label>
       <button type="button" id="stage-reset">デモを初期化する</button>
-      <a href="/admin">管理のみ</a>
     </div>
   </div>
   <div class="stage-mobile-switch" role="group" aria-label="画面の切替">

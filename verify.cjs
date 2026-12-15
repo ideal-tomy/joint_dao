@@ -31,7 +31,7 @@ fs.mkdirSync('検証画像',{recursive:true});
  try{
  await controls(browser);
  await p.setViewportSize({width:390,height:780});await a.setViewportSize({width:1280,height:900});
- await p.goto(url);await a.goto(url+'/admin');await check(p,'home',true);
+ await p.goto(url+'/participant');await a.goto(url+'/admin');await check(p,'home',true);
  await p.getByText('活動報告').first().waitFor();
  await task(p);await check(p,'empty-input');await text(p,'   ');await submit(p);await check(p,'blank-error');await text(p,'夜勤の手袋着用試験では、隣のボタンにも触れることがありました。');
  await attach(p);await go(p,'clear-file');assert.equal(await p.inputValue('input[type=file]'),'');await attach(p);

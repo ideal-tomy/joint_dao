@@ -40,11 +40,20 @@
   white-space: nowrap;
 }
 
-.stage-bar h1 {
+.stage-title { min-width: 0; }
+.stage-title h1 {
   margin: 0;
   font-size: 18px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--text-body);
+}
+.stage-title p {
+  margin: 2px 0 0;
+  max-width: 36em;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-on-dark);
 }
 
 .stage-demo-bar {
@@ -54,6 +63,7 @@
 }
 
 .stage-demo-bar h1,
+.stage-demo-bar p,
 .stage-demo-bar a,
 .stage-demo-bar label {
   color: var(--text-on-dark);

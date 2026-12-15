@@ -949,8 +949,8 @@ function bookingView(r) {
 
 function demoView() {
   const links = stageMode
-    ? '<a href="/">参加者のみ</a>　<a href="/admin">管理のみ</a>　<a href="/stage">体験に戻る</a>'
-    : (admin?'<a href="/">参加者の画面を開く</a>　<a href="?sample">従来の状態見本を開く</a>':'<a href="/admin">管理画面を開く</a>　<a href="/stage">体験（左右同時）</a>');
+    ? '<p>人物、開始状態、経過期間は、左右の画面の外、上部にあります。</p>'
+    : (admin?'<a href="/participant">参加者の画面を開く</a>　<a href="?sample">従来の状態見本を開く</a>':'<a href="/admin">管理画面を開く</a>　<a href="/">体験に戻る</a>');
   return '<h1>デモ設定</h1>'+section('画面を切り替える',links) + section('発表者用・人物切替',
     '<label class="field">操作する人物<select id="person">' +
     Object.entries(people).map(([id,profile]) => '<option value="' + id + '"' + (person === id ? ' selected' : '') + '>' +

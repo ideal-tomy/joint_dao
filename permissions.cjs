@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {inspectText,allowed}=require('./colors.cjs');
-const base='http://127.0.0.1:4186/';
+const base='http://127.0.0.1:4186/participant';
 const key='panel-01-participant-v1';
 (async()=>{
  const b=await chromium.launch({channel:'msedge'});
