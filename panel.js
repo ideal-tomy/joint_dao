@@ -57,6 +57,7 @@ const recordEl = el.record || document.querySelector('#record');
 const staffEl = el.staff || document.querySelector('#staff');
 const shellEl = el.shell || root.querySelector('.shell') || root;
 const nameOf = id => people[id]?.[0] || '';
+const honor = id => { const name = nameOf(id); return name.length <= 2 ? name + 'さん' : name; };
 const date = value => new Date(value).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const now = () => new Date().toISOString();
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
@@ -69,12 +70,62 @@ const bodyText = text => '<p class="copy">' + escape(text) + '</p>';
 function seed() {
   const at = '2026-12-05T09:00:00+09:00';
   return {
+    demoMode:'start',
     funding:{by:'mori',to:'aoba',at,reason:'試作費の支援を確認',slots:1},
     posts:[{id:'post-seed',by:'ito',at,text:'夜勤の検証に向け、試作比較メモ v2 を共有します。',doc:'comparison-v2'}],
     docs:[{id:'comparison-v2',name:'試作比較メモ',version:'v2',by:'ito',at,source:'post:post-seed',
       note:'比較条件は手袋着用。A案はボタン間隔を広げ、B案は押下時の反応を強める。次回の現場評価で優先して試す案をP-01で決める。'}],
     reports:[], decisions:[], messages:[], thanks:[], grant:null, vote:null, booking:null,
     opinions:[], endorsements:[], agendaOpenedFrom:null, adoption:null, checks:[], sequence:0
+  };
+}
+
+function seedOperating() {
+  const t = (day, time) => '2026-' + day + 'T' + time + ':00+09:00';
+  const note = '比較条件は手袋着用。A案はボタン間隔を広げ、B案は押下時の反応を強める。次回の現場評価で優先して試す案をP-01で決める。';
+  return {
+    demoMode:'live',
+    funding:{by:'mori',to:'aoba',at:t('11-18','10:00'),reason:'試作費の支援を確認',slots:1},
+    posts:[
+      {id:'post-budget',by:'mori',at:t('11-18','10:05'),text:'試作費の確認メモを共有します。説明会の枠は1つで、現場の投票権とは別です。',doc:'budget-note'},
+      {id:'post-procedure',by:'tanaka',at:t('11-21','16:00'),text:'夜勤検証の手順です。手袋を着けた状態だけを見ます。',doc:'check-procedure'},
+      {id:'post-layout',by:'ito',at:t('11-21','11:20'),text:'操作パネル配置案 v1 です。隣のボタンとの間隔を描いています。',doc:'panel-layout-v1'},
+      {id:'post-spec',by:'ito',at:t('12-01','15:10'),text:'比較条件を固定しました。Aはボタン間隔、Bは押したときの反応です。',doc:'button-spec-v1'},
+      {id:'post-seed',by:'ito',at:t('12-05','09:00'),text:'夜勤の検証に向け、試作比較メモ v2 を共有します。',doc:'comparison-v2'}
+    ],
+    docs:[
+      {id:'budget-note',name:'試作費の確認メモ',version:'v1',by:'mori',at:t('11-18','10:05'),source:'post:post-budget'},
+      {id:'check-procedure',name:'夜勤検証の手順',version:'v1',by:'tanaka',at:t('11-21','16:00'),source:'post:post-procedure'},
+      {id:'panel-layout-v1',name:'操作パネル配置案',version:'v1',by:'ito',at:t('11-21','11:20'),source:'post:post-layout'},
+      {id:'button-spec-v1',name:'ボタン寸法の比較条件',version:'v1',by:'ito',at:t('12-01','15:10'),source:'post:post-spec'},
+      {id:'comparison-v2',name:'試作比較メモ',version:'v2',by:'ito',at:t('12-05','09:00'),source:'post:post-seed',note},
+      {id:'glove-notes',name:'手袋での操作メモ',version:'v1',by:'sato',at:t('11-28','21:40'),source:'chat:msg-7'}
+    ],
+    messages:[
+      {id:'msg-1',by:'tanaka',at:t('11-20','09:10'),text:'夜勤帯で、操作パネルの使い勝手を見たいです。手袋をしたまま押せるかを優先します。',doc:null,ref:null},
+      {id:'msg-2',by:'ito',at:t('11-20','09:32'),text:'承知しました。ボタン間隔と、押したときの反応のどちらを先に試すか、資料にまとめます。',doc:null,ref:null},
+      {id:'msg-3',by:'ito',at:t('11-21','11:24'),text:'操作パネル配置案 v1 を共有します。',doc:'panel-layout-v1',ref:null},
+      {id:'msg-4',by:'sato',at:t('11-21','22:15'),text:'夜勤だと、隣のボタンに触れてしまうことがあります。間隔の方を先に見たいです。',doc:null,ref:null},
+      {id:'msg-5',by:'mori',at:t('11-22','10:05'),text:'試作費は青葉基金の支援で確認できています。説明会の枠は1つです。投票権とは別です。',doc:null,ref:null},
+      {id:'msg-6',by:'aoba',at:t('11-22','11:40'),text:'支援の範囲は試作費です。説明会で結果を聞く枠として使います。',doc:null,ref:null},
+      {id:'msg-7',by:'sato',at:t('11-28','21:40'),text:'手袋での操作メモを添付します。指が隣のボタンにかかった場面を書きました。',doc:'glove-notes',ref:null},
+      {id:'msg-8',by:'tanaka',at:t('11-28','21:55'),text:'そのメモを、次の検証手順に残してください。条件は手袋着用で揃えます。',doc:null,ref:'chat:msg-7'},
+      {id:'msg-9',by:'ito',at:t('12-01','15:20'),text:'配置案を比較条件に反映します。Aは間隔、Bは反応です。',doc:'button-spec-v1',ref:null},
+      {id:'msg-10',by:'ito',at:t('12-05','09:08'),text:'試作比較メモ v2 を共有しました。',doc:'comparison-v2',ref:null},
+      {id:'msg-11',by:'kitano',at:t('12-08','13:10'),text:'試作に入る前に、現場で優先する案を決めてください。こちらは図面を待っています。',doc:null,ref:null},
+      {id:'msg-12',by:'mori',at:t('12-10','16:00'),text:'検証は12月15日の夜勤前に始めます。報告は佐藤さん、確認は田中さんです。',doc:null,ref:null},
+      {id:'msg-13',by:'tanaka',at:t('12-12','18:20'),text:'佐藤さん、手袋を着けた状態で、押し間違いが起きた場面を報告してください。',doc:null,ref:null},
+      {id:'msg-14',by:'sato',at:t('12-14','07:50'),text:'今夜の夜勤で確認します。結果は明日の朝に報告します。',doc:null,ref:null}
+    ],
+    opinions:[
+      {id:'op-1',by:'sato',at:t('12-08','21:10'),text:'手袋のまま押すと隣に触れます。次の試作は、ボタン間隔を広げる案を優先して検証したいです。'},
+      {id:'op-2',by:'ito',at:t('12-09','10:30'),text:'押したときの反応が弱いと、押したつもりが未入力になります。反応を強める案も比較に残したいです。'},
+      {id:'op-3',by:'kitano',at:t('12-10','13:40'),text:'試作は1案ずつが確実です。先にどちらを作るかは、現場の報告のあとで決めたいです。'},
+      {id:'op-4',by:'tanaka',at:t('12-12','18:30'),text:'検証では、手袋ありとなしを混ぜないでください。条件は手袋着用に揃えます。'}
+    ],
+    endorsements:[{opinionId:'op-1',by:'ito',at:t('12-09','11:00')}],
+    reports:[], decisions:[], thanks:[], grant:null, vote:null, booking:null,
+    agendaOpenedFrom:null, adoption:null, checks:[], sequence:24
   };
 }
 
@@ -91,6 +142,7 @@ let busy = false;
 let emphasize = false;
 let previewUrl;
 let asOf = Infinity;
+let ui = {step:null, person:'sato', agenda:'p01', ballot:null};
 
 const peers = (window.PanelApp.peers = window.PanelApp.peers || []);
 function syncFromPeer() {
@@ -151,7 +203,7 @@ function render(focus = false) {
     report:reportView,chat:chatView,agenda:agendaView,confirm:confirmView,me:meView,
     demo:demoView,booking:bookingView,write:writeView,reports:reportsView,improve:improveView,merit:meritView,pact:pactView,
     overview:overviewView,people:peopleView};
-  identity.textContent = nameOf(person) + 'さん · ' + people[person][2];
+  identity.textContent = honor(person) + ' · ' + people[person][2];
   screen.innerHTML = (views[view] || homeView)(r,id);
   for(const f of screen.querySelectorAll('form'))f.dataset.report=r.report?.id||'';
   if(admin)adminView(r);
@@ -186,6 +238,39 @@ function render(focus = false) {
       heading.focus({preventScroll:true});
     }
   }
+  bindFigureDrag();
+  const log = screen.querySelector('.chat-log');
+  if (log) log.scrollTop = log.scrollHeight;
+}
+
+function bindFigureDrag() {
+  const fig = screen.querySelector('.step-figure');
+  if (!fig || fig.dataset.drag) return;
+  fig.dataset.drag = '1';
+  let down = false, moved = false, sx = 0, sl = 0;
+  fig.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || fig.scrollWidth <= fig.clientWidth + 1) return;
+    down = true;
+    moved = false;
+    sx = event.clientX;
+    sl = fig.scrollLeft;
+    fig.setPointerCapture(event.pointerId);
+  });
+  fig.addEventListener('pointermove', event => {
+    if (!down) return;
+    const dx = event.clientX - sx;
+    if (Math.abs(dx) > 3) moved = true;
+    fig.scrollLeft = sl - dx;
+  });
+  const end = () => { down = false; };
+  fig.addEventListener('pointerup', end);
+  fig.addEventListener('pointercancel', end);
+  fig.addEventListener('click', event => {
+    if (!moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    moved = false;
+  }, true);
 }
 
 function taskFor(r) {
@@ -250,7 +335,7 @@ function homeView(r) {
     ...data.thanks.filter(item => item.to === person).map(item => ({...item,
       content:nameOf(item.by) + 'さんから感謝が届きました',route:'report:' + item.report})),
     ...data.messages.filter(item => item.by !== person).map(item => ({...item,
-      content:nameOf(item.by) + 'さんからメッセージ',route:'chat:' + item.id})),
+      content:honor(item.by) + 'からメッセージ',route:'chat:' + item.id})),
     ...data.decisions.filter(() => person === 'sato').map(item => ({...item,
       content:nameOf(item.by) + 'さんが検証報告を' + (item.result === 'approve' ? '確認しました' : '差し戻しました'),route:'report:' + item.report}))
   ];
@@ -315,7 +400,7 @@ function reportsView(r) {
           '<span class="report-row-text">' + escape(item.text.slice(0, 72)) + (item.text.length > 72 ? '…' : '') + '</span></button></li>';
       }).join('') + '</ul>'
       : '<p class="empty-note">まだ報告はありません。</p>') +
-    btn('ホームへ戻る','home');
+    btn('ホームへ戻る','home','link');
 }
 
 function docsView() {
@@ -326,7 +411,7 @@ function docsView() {
         '<li><button type="button" class="doc-row" data-go="doc:' + doc.id + '"><strong>' + escape(doc.name) +
         '</strong><small>' + escape(doc.version) + ' ・ ' + nameOf(doc.by) + 'さん</small></button></li>').join('') + '</ul>'
       : '<p class="empty-note">共有された資料はまだありません。</p>') +
-    forward('資料を共有する','write:share') + btn('ホームへ戻る','home');
+    forward('資料を共有する','write:share') + btn('ホームへ戻る','home','link');
 }
 
 function improveView(r) {
@@ -337,59 +422,168 @@ function improveView(r) {
         '<p class="page-meta-line">' + nameOf(adopted.by) + 'さん ・ ' + date(adopted.at) + '</p></section>'
       : '<p class="improve-empty">記録された改善案はまだありません。</p>') +
     (r.canAdopt ? forward('採用の理由を記録する', reportRoute(r.report)) : '<p class="page-meta-line">採用を記録しても、投票権は自動では付きません。</p>') +
-    btn('ホームへ戻る','home');
+    btn('ホームへ戻る','home','link');
 }
 
 function meritRows() {
   const stats = H.evaluate(data, asOf, 100);
   const rows = [];
   for (const d of data.decisions.filter(x => x.result === 'approve' && visibleAt(x))) {
-    rows.push({at:d.at, kind:'活動時の評価', cls:'', detail:'確定 10pt', route:'report:' + d.report});
+    rows.push({at:d.at, kind:'活動時の評価', cls:'', detail:'確定 10pt', note:'承認で確定した点数です。あとから減らしません。'});
   }
   if (H.adoption(data) && visibleAt(H.adoption(data))) {
-    rows.push({at:H.adoption(data).at, kind:'波及の記録', cls:'is-extra', detail:'改善案を記録（ポイントは増えません）', route:'improve'});
+    rows.push({at:H.adoption(data).at, kind:'波及の記録', cls:'is-extra', detail:'改善案を記録', note:'ポイントは増えません。'});
   }
   if (data.grant && visibleAt(data.grant)) {
-    rows.push({at:data.grant.at, kind:'追加の評価', cls:'is-extra', detail:'P-01 に使える1票', route:'agenda'});
+    rows.push({at:data.grant.at, kind:'追加の評価', cls:'is-extra', detail:'P-01 に1票', note:'投票権の付与です。点数とは別です。'});
   }
   for (const c of (data.checks || []).filter(visibleAt)) {
-    rows.push({at:c.at, kind:'試作後の確認', cls:'is-check', detail:c.result + ' ・ 確定ポイントは変わりません', route:'trace'});
+    rows.push({at:c.at, kind:'試作後の確認', cls:'is-check', detail:c.result, note:'成果の記録です。確定した点数は変わりません。'});
   }
   if (stats.approved && stats.actual === '未確認' && !data.checks?.length) {
-    rows.push({at:data.decisions.find(d => d.result === 'approve').at, kind:'未確認', cls:'is-unknown', detail:'試作後の成果は未確認', route:'trace'});
+    rows.push({at:data.decisions.find(d => d.result === 'approve').at, kind:'未確認', cls:'is-unknown', detail:'成果は未確認', note:'試作後の結果はまだありません。未確認は0点ではありません。'});
   }
   rows.sort((a,b) => Date.parse(b.at) - Date.parse(a.at));
   return {stats, rows};
 }
 
+const roster = [
+  ['sato','夜勤の手配'], ['tanaka','課題と検証環境'], ['ito','設計'],
+  ['kitano','試作の場と試作品'], ['aoba','試作費'], ['mori','運営と記録']
+];
+const flowNames = ['現場検証','報告の確認','改善案の採用','試作案の投票','試作・共有','成果の確認'];
+const flowOwners = ['佐藤さん','田中さん','森さん','佐藤さん','北野製作所','田中さん'];
+const flowCopy = [
+  '手袋を着けた状態で、押し間違いが起きた場面を報告します。',
+  '報告の内容と添付を確認し、承認するか差し戻します。',
+  '次の試作で検証する課題を記録します。投票権は別に付与します。',
+  '次の試作品で優先して検証する案を選びます。',
+  '試作の図面と試作品を共有します。',
+  '試作した案の使いやすさを、現場で確認します。未確認は0点ではありません。'
+];
+const flowMissing = [
+  '現場の検証報告がまだありません。',
+  '検証報告が届くと、確認できます。',
+  '報告の承認のあと、改善案を記録できます。',
+  '票の付与、または別の人の賛同が2人集まると受付になります。',
+  '北野製作所の試作資料はまだありません。',
+  '投票した案の使いやすさは未確認です。未確認は0点ではありません。'
+];
+function flowIndex() {
+  const steps = stageSteps();
+  const current = steps.findIndex(([, st]) => !['完了','確認済み','記録済み','採決済み','資料共有済み'].includes(st));
+  return current < 0 ? steps.length - 1 : current;
+}
+function stepLabel(st, i, idx) {
+  return i === idx && ['未着手','未共有','未記録'].includes(st) ? '進行中' : st;
+}
+function stepAction(r, i) {
+  if (i === 0 && r.canReport) return [r.report ? '報告を修正する' : '検証結果を報告する', 'write:report'];
+  if (i === 1 && r.canReview) return ['報告を確認する', reportRoute(r.report)];
+  if (i === 2 && r.canAdopt) return ['改善案の採用を記録する', reportRoute(r.report)];
+  if (i === 3 && r.votes) return ['試作案に投票する', 'agenda'];
+  if (i === 5 && r.canCheck) return [(data.checks || []).length ? '結果を再確認して追記する' : '試作後の結果を記録する', 'check'];
+  return null;
+}
+function voteWord(id) {
+  if (id !== 'sato') return '0票';
+  if (data.vote && visibleAt(data.vote)) return '使用済み';
+  if (data.grant && visibleAt(data.grant)) return '1票';
+  return '0票';
+}
+function pointWord(id, stats) {
+  if (id === 'kitano') return data.docs.some(d => d.by === 'kitano' && d.source.startsWith('post:') && visibleAt(d)) ? '提供記録' : '未確認';
+  if (id !== 'sato') return '点数の対象外';
+  return stats.approved ? stats.confirmed + 'pt' : '未確定';
+}
+function dayLabel(value) {
+  return new Date(value).toLocaleDateString('ja-JP', {month:'long', day:'numeric'});
+}
+function meritCells(id, stats) {
+  const docs = data.docs.filter(d => d.by === id && visibleAt(d)).length;
+  const granted = data.grant && visibleAt(data.grant);
+  if (id === 'sato') return [stats.approved ? '報告 1件' : '報告はまだない', stats.approved ? stats.confirmed + 'pt' : '未確定', stats.approved ? stats.actual : '未確認', voteWord(id)];
+  if (id === 'ito') return [docs ? '資料 ' + docs + '件' : '資料はまだない', '対象外', '提供の記録', '0票'];
+  if (id === 'kitano') return [docs ? '資料 ' + docs + '件' : '資料はまだない', '対象外', docs ? '提供の記録' : '未確認', '0票'];
+  if (id === 'aoba') return [data.funding ? '支援 1件' : '支援はまだない', '対象外', data.booking ? '説明会 申込済み' : '説明会枠 1', '0票'];
+  if (id === 'tanaka') return [stats.approved ? '承認 1件' : '確認はまだない', '対象外', stats.approved ? '成果は未確認' : '確認者', '0票'];
+  return [granted ? '付与 1件' : (data.funding ? '資金確認 1件' : '運営の記録'), '対象外', '運営の記録', '0票'];
+}
+function personStory(id) {
+  const docs = data.docs.filter(d => d.by === id && visibleAt(d));
+  const opinions = (data.opinions || []).filter(o => o.by === id && visibleAt(o));
+  if (id === 'sato') {
+    if (data.decisions.some(d => d.result === 'approve' && visibleAt(d))) return '報告は承認済みです。成果は未確認です。';
+    const bits = [];
+    if (docs[0]) bits.push(dayLabel(docs[0].at) + 'に' + docs[0].name + 'を添付し');
+    if (opinions[0]) bits.push(dayLabel(opinions[0].at) + 'に意見を出しています');
+    return (bits.join('、') || '活動の記録はこれから') + (data.reports.some(visibleAt) ? '。' : '。報告はまだです。');
+  }
+  if (id === 'tanaka') return '現場の課題と検証環境を出し、報告の確認を担当します。';
+  if (id === 'ito') return docs.length ? '設計資料が' + docs.length + '件あります。この議題の票は0です。' : '設計資料はまだありません。';
+  if (id === 'kitano') return docs.length ? '試作資料が共有されています。点は付きません。' : '試作品の資料はまだ共有されていません。';
+  if (id === 'aoba') return '試作費の支援を確認しています。説明会の枠は1つで、現場の票は0です。';
+  return data.grant && visibleAt(data.grant) ? '採用のあと、票を別に付与しています。' : '資金の確認と運営の記録です。票の付与はまだです。';
+}
+const personOffer = {
+  sato: '夜勤の手配と、手袋を着けた検証の報告。受け取る点は、承認後に最大10pt。',
+  tanaka: '現場の課題と検証環境。報告の確認と、試作後の記録を担当します。',
+  ito: '比較条件と配置案。今回の追加の票は0です。',
+  kitano: '試作品と試作条件。資料が届くまで、試作後の確認は始まりません。',
+  aoba: '試作費。説明会に参加できる枠が1つ。現場の票は0です。',
+  mori: '採用の記録と、票の付与。付与は採用とは別の操作です。'
+};
+
 function meritView() {
   const {stats, rows} = meritRows();
-  if (admin) {
-    const board = [
-      ['佐藤', people.sato[1], person === 'sato' || stats.confirmed ? stats.confirmed + 'pt' : '未確認', '現場検証'],
-      ['伊藤', people.ito[1], data.docs.some(d => d.by === 'ito' && visibleAt(d)) ? '提供記録あり' : '未確認', '設計'],
-      ['北野製作所', people.kitano[1], data.docs.some(d => d.by === 'kitano' && visibleAt(d)) ? '提供記録あり' : '未確認', '試作'],
-      ['青葉基金', people.aoba[1], data.funding ? (data.booking ? '説明会申込済み' : '支援確認・枠あり') : '未確認', '資金支援']
-    ];
-    return '<header class="page-head"><h1>貢献評価</h1></header>' +
-      '<div class="contrib-board">' + board.map(([name, org, score, role]) =>
-        '<article class="contrib-person"><h2>' + escape(name) + '</h2><p class="page-meta-line">' + escape(org) + ' ・ ' + escape(role) +
-        '</p><p class="score">' + escape(score) + '</p></article>').join('') + '</div>' +
-      '<h2>活動と成果の履歴</h2>' +
-      (rows.length
-        ? '<ul class="merit-timeline">' + rows.map(row =>
-          '<li><small>' + date(row.at) + '</small><div><span class="merit-kind ' + row.cls + '">' + escape(row.kind) +
-          '</span><p>' + escape(row.detail) + '</p>' + (row.route ? btn('詳細を見る', row.route, 'link') : '') + '</div></li>').join('') + '</ul>'
-        : '<p class="empty-note">まだ履歴はありません。</p>');
-  }
+  if (admin) return adminMerit(stats);
+  const label = person !== 'sato' ? '対象外' : (stats.approved ? stats.confirmed + 'pt' : '未確定');
   return '<header class="page-head"><h1>貢献実績</h1></header>' +
-    '<section class="merit-hero"><span>確定したポイント</span><strong>' + (person === 'sato' ? stats.confirmed : 0) + 'pt</strong></section>' +
+    '<section class="merit-hero"><span>確定したポイント</span><strong>' + escape(label) + '</strong></section>' +
     (rows.length
       ? '<ul class="merit-timeline">' + rows.map(row =>
-        '<li><small>' + date(row.at) + '</small><div><span class="merit-kind ' + row.cls + '">' + escape(row.kind) +
-        '</span><p>' + escape(row.detail) + '</p>' + (row.route ? btn('詳細を見る', row.route, 'link') : '') + '</div></li>').join('') + '</ul>'
-      : '<p class="empty-note">まだ履歴はありません。</p>') +
-    btn('ホームへ戻る','home');
+        '<li class="merit-row"><small>' + date(row.at) + '</small><span class="merit-fact"><span class="merit-kind ' + row.cls + '">' +
+        escape(row.kind) + '</span><strong>' + escape(row.detail) + '</strong></span><details><summary>詳細を見る</summary><p>' +
+        escape(row.note) + '</p></details></li>').join('') + '</ul>'
+      : '<p class="empty-note">確定した点はまだありません。チャットや資料は点数の履歴ではありません。</p>') +
+    btn('ホームへ戻る','home','link');
+}
+
+function adminMerit(stats) {
+  const selected = people[ui.person] ? ui.person : 'sato';
+  const cells = stats.approved
+    ? [['報告','1件'],['確定ポイント', stats.confirmed + 'pt'],['成果', stats.actual],['追加で見込める点','成果確認後']]
+    : [['評価の対象','報告なし', true],['確定ポイント','まだない', true],['成果','未確認'],['追加で見込める点','まだない', true]];
+  const approvedAt = data.decisions.find(d => d.result === 'approve' && visibleAt(d));
+  const chart = stats.approved && approvedAt
+    ? '<div class="merit-chart"><span class="merit-dot" aria-hidden="true"></span><strong>' + dayLabel(approvedAt.at) + '</strong><span>' + stats.confirmed + 'pt</span></div><p class="note">この1件だけが確定です。会話と資料の共有は、点の推移に入れていません。</p>'
+    : '<p class="fine">確定後に、日付と点数を出します。</p>';
+  const breakdown = '<div class="line-rows">' + roster.map(([id]) =>
+    '<div><span>' + escape(honor(id)) + '</span><span>' + escape(meritCells(id, stats)[1]) + '</span></div>').join('') +
+    '</div><p class="note">1件の10ptを、関係者へ重ねて配っていません。</p>';
+  const table = '<table class="data-table"><thead><tr><th>参加者</th><th>活動</th><th>確定</th><th>成果・提供</th><th>票</th></tr></thead><tbody>' +
+    roster.map(([id]) => {
+      const cells = meritCells(id, stats);
+      return '<tr data-pick="person" data-id="' + id + '"' + (id === selected ? ' class="is-on"' : '') + '><td>' +
+        escape(nameOf(id)) + '</td>' + cells.map(cell => '<td>' + escape(cell) + '</td>').join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  const basis = selected !== 'sato' ? '点数の根拠になる承認は、この人にはありません。'
+    : stats.approved ? '田中さんの承認です。承認時の割合100%で' + stats.confirmed + 'pt。成果は' + stats.actual + 'のため、追加も取消もしていません。'
+    : '承認が無いため、確定の根拠はまだありません。';
+  const pending = selected === 'sato'
+    ? (stats.approved ? '試作後の成果は未確認です。確定した点は残します。' : '検証報告はまだ届いていません。')
+    : '将来の追加評価は、この人の点数としては置いていません。';
+  return '<header class="page-head"><h1>貢献評価</h1><span class="page-aside">規則 v0.2</span></header>' +
+    '<div class="stat-row">' + cells.map(([k, v, plain]) => '<div><span>' + k + '</span><strong' + (plain ? ' class="body"' : '') + '>' + escape(v) + '</strong></div>').join('') + '</div>' +
+    '<div class="merit-two"><section class="overview-card"><h2>確定ポイントの推移</h2>' + chart +
+    '</section><section class="overview-card"><h2>点数の内訳</h2>' + breakdown + '</section></div>' +
+    table +
+    '<div class="merit-three"><section class="overview-card"><h2>' + escape(honor(selected)) + '</h2>' +
+    '<p class="note">' + escape(people[selected][1]) + '・' + escape(people[selected][2]) + '</p>' +
+    '<p class="note">' + (selected === 'sato' ? (stats.approved ? '確定 ' + stats.confirmed + 'pt。成果は' + escape(stats.actual) + '。' : '確定した点はまだありません。') : 'この人の活動に、貢献ptは付いていません。') + '</p>' +
+    '<p class="note">' + (selected === 'sato' ? (data.grant && !data.vote ? 'P-01 に1票。点とは別です。' : 'この議題の票はまだありません。') : (selected === 'aoba' ? '現場の票は0。説明会の枠が1つあります。' : 'この議題の票は0です。')) + '</p></section>' +
+    '<section class="overview-card"><h2>根拠と規則</h2><p class="note">' + escape(basis) + '</p><p class="note">試算でこの欄は変わりません。</p></section>' +
+    '<section class="overview-card"><h2>確認待ちと将来</h2><p class="note">' + escape(pending) + '</p><p class="note">数か月後の再確認は、まだ期間前です。</p></section></div>';
 }
 
 function pactRows() {
@@ -414,23 +608,23 @@ function pactView() {
       '<div><dt>受け取るもの</dt><dd>' + escape(reward) + '</dd></div></dl></article>'
     ).join('') + '</div>' +
     '<section class="detail-block"><h2>予定の議題</h2><p><strong>P-01</strong> 次に試す操作（A／B）</p><p><strong>P-02</strong> 説明会の開催日　未実施</p></section>' +
-    btn('ホームへ戻る','home');
+    btn('ホームへ戻る','home','link');
 }
 
 function peopleView() {
   if (!admin) return pactView();
-  const groups = [
-    ['医療機関', [['田中','みなと医療センター','課題と検証環境','P-01 の投票は0票'],['佐藤','みなと医療センター','夜勤の手配', data.grant && !data.vote ? '1票' : '0票']]],
-    ['設計・試作', [['伊藤','設計チーム','設計','0票'],['北野製作所','北野製作所','試作の場と試作品','0票']]],
-    ['資金・運営', [['青葉基金','青葉基金','試作費','現場評価 0票'],['森','共同開発事務局','運営と記録','付与を確定する']]]
-  ];
-  return '<header class="page-head"><h1>参加者</h1></header>' +
-    '<div class="people-board">' + groups.map(([title, members]) =>
-      '<section class="people-org"><h2>' + title + '</h2>' + members.map(([who, org, offer, vote]) =>
-        '<div class="people-person"><strong>' + escape(who) + '</strong><span>' + escape(org) + '</span>' +
-        '<span>出すもの：' + escape(offer) + '</span><span>この議題の票：' + escape(vote) + '</span></div>'
-      ).join('') + '</section>'
-    ).join('') + '</div>';
+  const selected = people[ui.person] ? ui.person : 'sato';
+  const offer = Object.fromEntries(roster);
+  return '<header class="page-head"><h1>参加者</h1><span class="page-aside">6名・組織</span></header><div class="people-split"><table class="data-table"><thead><tr><th>名前</th><th>所属</th><th>役割</th><th>提供内容</th><th>票</th></tr></thead><tbody>' +
+    roster.map(([id]) => '<tr data-pick="person" data-id="' + id + '"' + (id === selected ? ' class="is-on"' : '') + '><td>' +
+      escape(nameOf(id)) + '</td><td>' + escape(people[id][1]) + '</td><td>' + escape(people[id][2]) + '</td><td>' +
+      escape(offer[id]) + '</td><td>' + voteWord(id) + '</td></tr>').join('') +
+    '</tbody></table><section class="overview-card person-card"><div class="head-row"><div><h2>' + escape(nameOf(selected)) +
+    '</h2><p class="note">' + escape(people[selected][1]) + '</p></div><span class="pill wait">' + escape(people[selected][2]) +
+    '</span></div><dl class="person-facts"><div><dt>参加条件</dt><dd>' + escape(personOffer[selected]) +
+    '</dd></div><div><dt>活動</dt><dd>' + escape(personStory(selected)) + '</dd></div><div><dt>この議題の票</dt><dd>' +
+    (selected === 'sato' && data.grant && !data.vote && visibleAt(data.grant) ? 'P-01 に1票' : voteWord(selected)) +
+    '</dd></div></dl></section></div>';
 }
 
 function stepFigureHtml() {
@@ -533,7 +727,7 @@ function postView(r,id) {
   const post = data.posts.find(item => item.id === id);
   if (!post) return missing();
   return '<h1>案件への投稿</h1>' + section(nameOf(post.by) + ' ・ ' + date(post.at),bodyText(post.text) + fileLink(post.doc)) +
-    btn('ホームへ戻る','home');
+    btn('ホームへ戻る','home','link');
 }
 
 function reportView(r,id) {
@@ -544,22 +738,24 @@ function reportView(r,id) {
   const label = decision ? decision.result === 'approve' ? '田中さんが承認済み' : '田中さんから差し戻し' : '田中さんが確認中';
   const stateCls = decision ? (decision.result === 'approve' ? 'is-ok' : 'is-return') : 'is-wait';
   const thanks = data.thanks.filter(item => item.report === id && [item.to,item.by].includes(person));
+  const onward = '<div class="report-actions">' +
+    btn('報告を引用して相談する','quote:report:' + id,'link') +
+    (report.by !== person && !data.thanks.some(t => t.by === person && t.to === report.by) ? btn('感謝を送る','thank:' + id,'link') : '') +
+    (admin ? '' : btn('開発状況を見る','trace','link')) +
+    btn('ホームへ戻る','home','link') + '</div>';
   return '<header class="page-head"><h1>検証結果の報告</h1><span class="state-tag ' + stateCls + '">' + label + '</span></header>' +
-    '<p class="page-meta-line">' + nameOf(report.by) + 'さん ・ ' + date(report.at) + ' ・ V-01 / 第' + report.revision + '版</p>' +
+    '<p class="page-meta-line"><span>' + nameOf(report.by) + 'さん</span><span>' + date(report.at) + '</span><span>第' + report.revision + '版</span></p>' +
     (decision?.result === 'return' ? '<p class="return-reason">差し戻し理由：' + escape(decision.reason) + '</p>' : '') +
-    '<section class="detail-block">' + bodyText(report.text) + fileLink(report.doc) +
-    (report.previous ? btn('前回提出した報告を見る','report:' + report.previous,'link') : '') +
-    (decision?.result === 'approve' ? '<p class="ok-note">' + escape(decision.reason) + ' <small>' + date(decision.at) + '</small></p>' : '') +
-    '<div class="row">' + btn('報告を引用して相談する','quote:report:' + id) +
-    (report.by !== person && !data.thanks.some(t=>t.by===person&&t.to===report.by) ? btn('感謝を送る','thank:' + id) : '') + '</div></section>' +
+    '<section class="detail-block">' + bodyText(report.text) + citeCard(report.doc ? 'doc:' + report.doc : '') +
+    (report.previous ? btn('前回提出した報告を見る','report:' + report.previous,'link') : '') + '</section>' +
+    (decision?.result === 'approve' ? '<p class="ok-note"><span>確認の言葉</span>' + escape(decision.reason) + '<small>' + date(decision.at) + '</small></p>' : '') +
     (latest && r.canReport ? forward('修正して再提出する','write:report') : '') +
     (latest && r.canReview ? section('現場責任者の判断',decisionForm('review')) : '') +
     (latest&&r.canAdopt ? section('改善案の採用','<p>次の試作で検証する課題を決めます。投票権は別に付与します。</p>'+decisionForm('adopt')):'')+
     (latest&&H.adoption(data)?section('採用した改善案',bodyText(H.adoption(data).reason)+fileLink(H.adoption(data).doc)):'')+
     (latest && r.canGrant ? section('佐藤さんに投票権を付与','<p>次の試作案を選ぶ議題（P-01）だけに使える1票です。</p>'+decisionForm('grant')) : '') +
     (!admin && latest && ['mori','tanaka'].includes(person)?btn('条件を変えて試す','trial'):'')+
-    (admin?'':btn('開発状況を見る','trace'))+
-    (thanks.length ? section('この報告に届いた感謝',thanksList(thanks)) : '') + btn('ホームへ戻る','home');
+    (thanks.length ? section('この報告に届いた感謝',thanksList(thanks, false)) : '') + onward;
 }
 
 function decisionForm(action) {
@@ -569,71 +765,139 @@ function decisionForm(action) {
       '<button class="primary">'+(action==='adopt'?'改善案の採用を記録する':'佐藤さんに1票を付与する')+'</button>') + '</form>';
 }
 
-function quoteLink(ref) {
+function citeCard(ref) {
   if (!ref) return '';
-  const [kind,id] = ref.split(':');
-  if (kind === 'doc') return fileLink(id);
-  if (kind === 'report') return btn('引用された検証報告を開く',ref,'link');
+  const [kind, id] = ref.split(':');
+  if (kind === 'doc') {
+    const doc = data.docs.find(item => item.id === id);
+    if (!doc) return '';
+    return '<button type="button" class="cite" data-go="doc:' + escape(id) + '"><small>' + (doc.file ? '添付ファイル' : '共有資料') +
+      '</small><strong>' + escape(doc.name) + ' ' + escape(doc.version) + '</strong></button>';
+  }
+  if (kind === 'report') {
+    const rep = data.reports.find(item => item.id === id);
+    const title = rep ? rep.text.slice(0, 42) + (rep.text.length > 42 ? '…' : '') : '検証報告';
+    return '<button type="button" class="cite" data-go="' + escape(ref) + '"><small>検証報告</small><strong>' + escape(title) + '</strong></button>';
+  }
   const message = data.messages.find(item => item.id === id);
-  return message ? btn(nameOf(message.by) + 'さんの元の返信を見る',ref,'link') : '';
+  if (!message) return '';
+  return '<button type="button" class="cite" data-go="' + escape(ref) + '"><small>' + escape(honor(message.by)) + 'のメッセージ</small><strong>' +
+    escape(message.text.slice(0, 42)) + (message.text.length > 42 ? '…' : '') + '</strong></button>';
 }
 
 function chatView(r,highlightId) {
   const messages = data.messages.filter(visibleAt);
-  return '<header class="page-head"><h1>チャット</h1></header><p class="page-meta-line">操作パネルの改良</p>' +
-    (messages.length
-      ? '<ul class="chat-thread">' + messages.map(item =>
-        '<li><article id="msg-' + item.id + '" class="chat-bubble' + (item.by === person ? ' is-self' : '') +
-        (highlightId === item.id ? ' quote' : '') + '"><small>' +
-        (item.by === person ? '自分（' + nameOf(item.by) + '）' : nameOf(item.by)) + ' ・ ' + date(item.at) + '</small>' +
-        (item.ref ? '<div class="quote">' + quoteLink(item.ref) + '</div>' : '') +
-        bodyText(item.text) + fileLink(item.doc) + btn('このメッセージに返信','quote:chat:' + item.id,'link') + '</article></li>'
-      ).join('') + '</ul>'
-      : '<p class="empty-note">まだ会話はありません。報告や資料を引用して送れます。</p>') +
-    forward('メッセージを書く','write:chat');
+  let lastDay = '';
+  const rows = messages.map(item => {
+    const day = new Date(item.at).toLocaleDateString('ja-JP', {month:'numeric', day:'numeric'});
+    const chip = day === lastDay ? '' : '<li class="day-chip">' + escape(day) + '</li>';
+    lastDay = day;
+    const mine = item.by === person;
+    return chip + '<li class="chat-row' + (mine ? ' is-self' : '') + '"><span class="ava" aria-hidden="true">' +
+      escape(nameOf(item.by).slice(0, 1)) + '</span><div class="chat-stack"><article id="msg-' + item.id + '" class="chat-bubble' +
+      (mine ? ' is-self' : '') + (highlightId === item.id ? ' quote' : '') + '"><small>' +
+      (mine ? '自分（' + nameOf(item.by) + '）' : honor(item.by)) + ' ・ ' + date(item.at) + '</small>' +
+      bodyText(item.text) + '</article>' + citeCard(item.ref) + citeCard(item.doc ? 'doc:' + item.doc : '') +
+      '<button type="button" class="reply" data-go="quote:chat:' + escape(item.id) + '">返信</button></div></li>';
+  }).join('');
+  const quoted = context.quote ? '<div class="composer-cite"><p>返信先</p>' + citeCard(context.quote) + '</div>' : '';
+  return '<div class="chat-screen"><header class="page-head"><div><h1>操作パネルの改良</h1><p class="page-meta-line">参加メンバー 6名</p></div></header>' +
+    '<div class="chat-log">' + (messages.length ? '<ul class="chat-thread">' + rows + '</ul>' :
+      '<p class="empty-note">まだ会話はありません。報告や資料を引用して送れます。</p>') + '</div>' +
+    '<form class="chat-composer" data-action="chat">' + quoted +
+    '<label class="chat-plus">＋<input class="sr-only" type="file" name="file" accept="image/*,application/pdf"></label>' +
+    '<textarea name="text" required maxlength="1200" rows="1" placeholder="メッセージを入力"></textarea>' +
+    '<button class="primary send" aria-label="送信">→</button><span id="filename" hidden></span>' +
+    btn('添付を取り消す', 'clear-file').replace('type="button"', 'type="button" hidden id="clearAttachment"') +
+    '</form></div>';
 }
 
-function agendaView(r) {
-  const source = data.grant?.report ?? (r.approved ? r.report?.id : null);
-  const opinions = H.opinionsOf(data).filter(visibleAt);
+function opinionItems() {
   const openId = data.agendaOpenedFrom;
-  const ballotOpen = !!(data.grant || openId || r.votes || r.vote);
-  const opinionList = opinions.length
-    ? '<ul class="list">' + opinions.map(op => {
-      const n = H.endorsementCount(data, op.id);
-      const opened = openId === op.id;
-      return '<li><small>' + nameOf(op.by) + ' ・ ' + date(op.at) + (opened ? ' ・ 議題化' : '') + '</small>' + bodyText(op.text) +
-        '<div class="endorse-row"><span>賛同 ' + n + '/2</span>' +
-        (H.canEndorse(data, person, op.id)
-          ? '<form data-action="endorse" data-opinion="' + escape(op.id) + '"><button class="primary">議題にすることに賛同</button></form>'
-          : '<span class="page-meta-line">' + (op.by === person ? '自分の意見には賛同できません。' : '賛同済みです。') + '</span>') +
-        '</div></li>';
-    }).join('') + '</ul>'
-    : '<p class="empty-note">まだ意見はありません。</p>';
-  const opinionBlock = '<section class="opinion-card"><h2>意見</h2>' + opinionList +
-    '<form data-action="opinion"><label class="field">意見<textarea name="text" required maxlength="1200" placeholder="検証や試作について共有したいことを書きます"></textarea></label>' +
-    '<button class="primary">意見を送る</button></form></section>';
-  const ballotBody = ballotOpen
-    ? '<p class="page-meta-line">P-01 ・ 次に試す操作を選ぶ</p><ul class="choice-list"><li>' + choices.join('</li><li>') + '</li></ul>' +
-      '<h3>判断の根拠</h3><div class="row">' + fileLink(data.vote?.doc ?? data.grant?.doc ?? H.adoption(data)?.doc ?? 'comparison-v2') +
-      (source ? btn('元の検証報告を見る','report:' + source,'link') : '<p class="page-meta-line">承認された検証報告がここに表示されます。</p>') + '</div>' +
-      (r.vote ? '<p>投票済み　' + choices[r.vote.choice] + ' ・ 1票使用</p><p class="page-meta-line">' + date(r.vote.at) + '</p>' :
-      r.votes ? '<p>この議題に使える票は1票です。</p><form data-action="choose"><fieldset><legend>優先する案を選ぶ</legend>' +
-        choices.map((choice,index) => '<label><input type="radio" name="choice" value="' + index + '" required>' + choice + '</label>').join('') +
-        '</fieldset><button class="primary">この内容で投票する</button></form>' :
-        '<p>この議題に使える票はありません。</p><p class="page-meta-line">確認を担当した人は、この議題に投票しません。</p>')
-    : '<p>賛同が2人集まると議題になります。付与された票があれば、従来どおり P-01 に投票できます。</p>';
-  if (admin) {
-    return '<header class="page-head"><h1>投票</h1></header><div class="admin-ballot">' +
-      '<article><h2>P-01　次に試す操作</h2><p class="page-meta-line">' +
-      (data.vote ? '採決済み' : ballotOpen ? '受付中' : '準備中') + '</p><ul class="choice-list"><li>' + choices.join('</li><li>') +
-      '</li></ul>' + (data.vote ? '<p>結果：' + choices[data.vote.choice] + '</p>' : '<p>投票結果はまだありません。</p>') +
-      '<p class="page-meta-line">賛同から議題化した件数：' + (openId ? '1' : '0') + '</p></article>' +
-      '<article><h2>P-02　説明会の開催日</h2><p class="page-meta-line">未実施</p><p>この議題の投票はまだありません。</p></article></div>' +
-      opinionBlock;
+  return H.opinionsOf(data).filter(visibleAt).map(op => {
+    const n = H.endorsementCount(data, op.id);
+    const endorse = H.canEndorse(data, person, op.id)
+      ? '<form data-action="endorse" data-opinion="' + escape(op.id) + '"><button class="endorse">議題にすることに賛同</button></form>'
+      : '<p class="note">' + (op.by === person ? '自分の意見には賛同できません。' : '賛同済みです。') + '</p>';
+    return {op, n, opened: openId === op.id, endorse};
+  });
+}
+function opinionForm() {
+  return '<form class="slim-form" data-action="opinion"><label class="field">意見を書く<textarea name="text" required maxlength="1200" rows="2" placeholder="検証や試作について共有したいことを書きます"></textarea></label><button class="endorse">意見を送る</button></form>';
+}
+const opinionShort = {
+  'op-1': '間隔を優先して検証したい',
+  'op-2': '反応を強める案も残したい',
+  'op-3': '試作は報告のあとで決めたい',
+  'op-4': '条件は手袋着用に揃える'
+};
+function agendaView(r) {
+  return admin ? adminAgenda(r) : phoneAgenda(r);
+}
+function phoneAgenda(r) {
+  const items = opinionItems();
+  const open = !!(data.grant || data.agendaOpenedFrom || r.votes || r.vote);
+  const tab = ui.ballot || (open ? 'inbox' : 'ideas');
+  const source = data.grant?.report ?? (r.approved ? r.report?.id : null);
+  const docId = data.vote?.doc ?? data.grant?.doc ?? H.adoption(data)?.doc ?? 'comparison-v2';
+  const tabs = [['inbox','受付中'],['ideas','提案・意見'],['history','投票履歴']].map(([id, label]) =>
+    '<button type="button" data-pick="ballot" data-tab="' + id + '"' + (tab === id ? ' aria-pressed="true"' : '') + '>' + label + '</button>').join('');
+  const docBits = '<div class="row">' + fileLink(docId) + (source ? btn('元の検証報告を見る','report:' + source,'link') : '') + '</div>';
+  const inbox = (r.votes ? '<p class="flow-tag">現在投票できる議題 1件</p>' : '<p class="kicker">P-01・' + (open ? '受付中' : '付与前') + '</p><h2>次に試す操作</h2>') +
+    (r.votes || r.vote ? '<p class="page-meta-line">P-01 ・ 次に試す操作を選ぶ</p>' + docBits : '<p>A　' + choices[0] + '</p><p>B　' + choices[1] + '</p>') +
+    (r.vote ? '<p>投票済み　' + choices[r.vote.choice] + ' ・ 1票使用</p><p class="note">' + date(r.vote.at) + '</p>' + docBits :
+      r.votes ? '<form data-action="choose"><fieldset><legend>優先する案を選ぶ</legend>' +
+        choices.map((choice, index) => '<label class="choice-card"><input type="radio" name="choice" value="' + index + '" required><span><strong>' +
+          choice + '</strong><small>' + (index ? '押したときの反応を強くする' : '隣のボタンとの間隔を広くする') + '</small></span></label>').join('') +
+        '</fieldset><p>使用する投票権 1票</p><button class="primary">この内容で投票する</button></form>' +
+        '<button type="button" class="endorse" data-pick="ballot" data-tab="ideas">新しい改善案を提案する</button>' :
+        '<p class="note">' + (open ? 'この議題に使える票はありません。' : '票は、報告の承認と、森さんの付与のあとで1票付きます。いま確定する票はありません。') + '</p>');
+  const ideas = (items.length ? items.map(item => '<article class="opinion-card"><div class="line"><span>' + honor(item.op.by) + '・' + date(item.op.at) +
+    '</span><span>賛同 ' + item.n + '/2</span></div>' + bodyText(item.op.text) + item.endorse + '</article>').join('') :
+    '<p class="empty-note">まだ意見はありません。</p>') + opinionForm();
+  const history = data.vote
+    ? '<p>採決済み　' + choices[data.vote.choice] + ' ・ 1票</p>'
+    : '<p>この案件の採決はまだありません。</p><p class="page-meta-line">チャットの合意は採決ではありません。</p>';
+  const body = tab === 'ideas' ? ideas : tab === 'history' ? history : inbox;
+  return '<header class="page-head"><h1>投票</h1></header><div class="seg" role="tablist">' + tabs + '</div><section class="ballot-card">' + body + '</section>';
+}
+function adminAgenda(r) {
+  const items = opinionItems();
+  const open = !!(data.grant || data.agendaOpenedFrom || r.votes || r.vote);
+  const selected = ui.agenda;
+  const status = data.vote ? '採決済み' : open ? '受付中' : '準備中';
+  const side = (id, label, st) => '<button type="button" data-pick="agenda" data-id="' + id + '"' +
+    (selected === id ? ' aria-pressed="true"' : '') + '><span>' + label + '<small>' + st + '</small></span></button>';
+  const list = '<p class="side-label">議題</p>' + side('p01', 'P-01 次に試す操作', status) + side('p02', 'P-02 説明会の開催日', '未実施') +
+    '<p class="side-label">議題になっていない意見</p>' + items.map(item => side(item.op.id, escape(opinionShort[item.op.id] || item.op.text.slice(0, 16)), '賛同 ' + item.n + '/2')).join('');
+  const current = items.find(item => item.op.id === selected);
+  let detail;
+  if (current) {
+    detail = '<div class="head-row"><h2>意見</h2><span class="pill wait">議題の前</span></div><p class="note">' +
+      escape(honor(current.op.by)) + '・' + dayLabel(current.op.at) + '</p>' + bodyText(current.op.text) +
+      '<p class="note">賛同 ' + current.n + '/2' + (current.opened ? '。議題になりました。' : '。議題ではありません。') + ' 賛同は投票ではありません。</p>' + current.endorse;
+  } else if (selected === 'p02') {
+    detail = '<div class="head-row"><h2>説明会の開催日</h2><span class="pill wait">未実施</span></div>' +
+      '<p class="note">P-02は閲覧だけです。票は配っていません。青葉基金の説明会枠とは別の決定です。</p><h3>投票結果</h3><p class="note">開催日はまだ決まっていません。</p>';
+  } else {
+    const source = data.grant?.report ?? (r.approved ? r.report?.id : null);
+    const rights = data.grant && !data.vote ? '佐藤さん 1票。ほかの参加者は0票です。' : (data.vote ? '佐藤さんが1票を使いました。' : '付与前です。佐藤さんを含め、この議題の票はまだありません。');
+    detail = '<div class="head-row"><h2>次に試す操作</h2><span class="pill' + (open && !data.vote ? '' : ' wait') + '">' + status + '</span></div>' +
+      '<div class="meta-pair"><div><span>議題</span><strong>P-01</strong></div><div><span>期間</span><strong>実演中</strong></div></div>' +
+      '<p class="note">' + rights + '</p><div class="choice-mini"><div>ボタンの間隔を広げる<span class="diagram" aria-hidden="true"><i></i><b>↔</b><i></i></span></div>' +
+      '<div>押したときの反応を強める<span class="diagram press" aria-hidden="true"><i></i><i></i></span></div></div>' +
+      (items.length ? '<h3>関連する改善提案</h3><div class="line-rows">' + items.slice(0, 2).map(item =>
+        '<div><span>' + escape(opinionShort[item.op.id] || item.op.text.slice(0, 16)) + '</span><span>賛同 ' + item.n + '/2</span></div>').join('') + '</div>' : '') +
+      '<h3>投票結果</h3>' + (data.vote ? '<p class="note">結果：' + choices[data.vote.choice] + ' ・ 1票</p>' :
+        '<p class="note">まだ投票がありません。</p><p class="fine">確定したあとで、選択と使用した票を公開します。</p>') +
+      '<div class="row">' + fileLink(data.vote?.doc ?? data.grant?.doc ?? 'comparison-v2') +
+      (source ? btn('元の検証報告を見る','report:' + source,'link') : '') + '</div>' +
+      (r.votes ? '<form data-action="choose"><fieldset><legend>優先する案を選ぶ</legend>' +
+        choices.map((choice, index) => '<label class="choice-card"><input type="radio" name="choice" value="' + index + '" required><span>' + choice + '</span></label>').join('') +
+        '</fieldset><button class="primary">この内容で投票する</button></form>' : '');
   }
-  return '<header class="page-head"><h1>投票</h1></header><section class="ballot-card"><h2>受付中の議題</h2>' + ballotBody +
-    '</section>' + opinionBlock + btn('ホームへ戻る','home');
+  return '<header class="page-head"><h1>投票</h1><span class="page-aside">開票は確定後</span></header><div class="work-split"><div class="side-list">' + list +
+    '</div><section class="overview-card">' + detail + '</section></div>' + opinionForm();
 }
 
 function confirmView(r,id) {
@@ -644,31 +908,35 @@ function confirmView(r,id) {
     btn('修正する','agenda');
 }
 
-function thanksList(items) {
-  return list(items.map(item => '<small>' + nameOf(item.by) + ' → ' + nameOf(item.to) + ' ・ 感謝1件 ・ ' +
-    date(item.at) + '</small>' + bodyText(item.text) + btn('元の検証報告を見る','report:' + item.report,'link')),'感謝の履歴はまだありません。');
+function thanksList(items, showSource = true) {
+  return list(items.map(item => '<small>' + nameOf(item.by) + ' → ' + nameOf(item.to) + ' ・ ' +
+    date(item.at) + '</small>' + bodyText(item.text) +
+    (showSource ? btn('元の検証報告を見る','report:' + item.report,'link') : '')),'感謝の履歴はまだありません。');
 }
 
 function meView(r) {
   const profile = people[person];
-  const received = data.thanks.filter(item => item.to === person);
-  const sent = data.thanks.filter(item => item.by === person);
   const stats = H.evaluate(data, asOf, 100);
+  const points = person !== 'sato' ? '対象外' : (stats.approved ? stats.confirmed + 'pt' : '未確定');
+  const contrib = person !== 'sato' ? '対象外' : (stats.approved ? '1件' : '未提出');
+  const ballots = r.votes ? '1件' : '0件';
+  const thanks = data.thanks.filter(item => item.to === person || item.by === person);
+  const docs = data.docs.filter(item => item.by === person && visibleAt(item)).length;
+  const outcome = (data.checks || []).filter(visibleAt).at(-1);
+  const recent = outcome ? outcome.result : '試作後の成果は未確認';
+  const row = (label, value, route) => '<button type="button" class="me-row" data-go="' + route + '"><span>' + label + '</span><strong>' + value + '</strong></button>';
   return '<header class="page-head"><h1>マイページ</h1></header>' +
-    '<div class="me-profile"><span class="home-avatar" aria-hidden="true">' + escape(profile[0].slice(0,1)) + '</span>' +
-    '<div><p class="home-name">' + escape(profile[0]) + 'さん</p><p class="home-role">' + escape(profile[2]) + '</p></div></div>' +
-    '<dl class="me-list">' +
-    '<div><dt>所属</dt><dd>' + escape(profile[1]) + '</dd></div>' +
-    '<div><dt>役割</dt><dd>' + escape(profile[2]) + '</dd></div>' +
-    '<div><dt>議決権</dt><dd>' + (r.votes ? '次に試す操作を選ぶ　1票' : (r.vote ? '投票済み　0票' : '0票')) + '</dd></div>' +
-    '<div><dt>ポイント</dt><dd>' + (person === 'sato' ? stats.confirmed : 0) + 'pt</dd></div>' +
-    '<div><dt>説明会</dt><dd>' + (person === 'aoba' ? (r.canBook ? '残り1枠' : '残り0枠') : '対象外') + '</dd></div>' +
-    '</dl>' +
-    (r.grant ? section('付与の理由', bodyText(r.grant.reason) + btn('元の活動を見る','report:' + r.grant.report,'link')) : '') +
-    btn(r.vote ? '投票内容を見る' : '試作案の議題を開く','agenda') +
-    (person === 'aoba' ? btn(r.canBook ? '説明会に申し込む' : '申込内容を見る','booking') : '') +
-    section('感謝', thanksList(received.concat(sent))) +
-    btn('利用履歴を見る','merit');
+    '<div class="me-profile"><span class="home-avatar" aria-hidden="true">' + escape(profile[0].slice(0, 1)) + '</span>' +
+    '<div><p class="home-name">' + escape(honor(person)) + '</p><p class="home-role">' + escape(profile[1]) + '・' + escape(profile[2]) + '</p></div></div>' +
+    '<section class="me-hero"><p>獲得ポイント</p><strong>' + escape(points) + '</strong>' +
+    '<div class="me-hero-split"><span>貢献実績　' + escape(contrib) + '</span><span>投票できる議題　' + ballots + '</span></div>' +
+    '<button type="button" class="me-open" data-go="merit">ポイントの内訳を見る</button></section>' +
+    '<div class="me-rows">' + row('貢献実績', contrib, 'merit') + row('投票履歴', r.vote ? '投票済み' : ballots, 'agenda') +
+    '<details class="me-fold"><summary><span>感謝のメッセージ</span><strong>' + (thanks.length ? thanks.length + '件' : 'まだ届いていません') + '</strong></summary>' +
+    thanksList(thanks) + '</details>' + row('参加条件', 'ポイントと票は別', 'pact') + row('共有した資料', docs + '件', 'docs') +
+    (person === 'aoba' ? row('説明会', r.canBook ? '残り1枠' : '残り0枠', 'booking') : '') + '</div>' +
+    '<button type="button" class="me-row" data-go="trace"><span>最近の評価</span><strong>' + escape(recent) + '</strong></button>' +
+    (r.grant ? section('付与の理由', bodyText(r.grant.reason) + btn('元の活動を見る', 'report:' + r.grant.report, 'link')) : '');
 }
 
 function bookingView(r) {
@@ -676,7 +944,7 @@ function bookingView(r) {
   return '<h1>試作結果の説明会</h1>' + section(r.canBook ? '説明会に使える1枠' : '申込済み',
     '<p>森さんが'+date(data.funding.at)+'に試作費の支援を確認し、説明会の参加枠を付与しました。P-01の議決権は0票です。</p>' +
     (r.canBook ? '<form data-action="book"><button class="primary">1枠を使って申し込む</button></form>' :
-      '<p class="meta">青葉基金 ・ 1枠使用 ・ 残り0枠 ・ ' + date(data.booking.at) + '</p>')) + btn('ホームへ戻る','home');
+      '<p class="meta">青葉基金 ・ 1枠使用 ・ 残り0枠 ・ ' + date(data.booking.at) + '</p>')) + btn('ホームへ戻る','home','link');
 }
 
 function demoView() {
@@ -692,7 +960,7 @@ function demoView() {
 }
 
 function missing() {
-  return '<h1>参照先を開けません</h1>' + btn('ホームへ戻る','home');
+  return '<h1>参照先を開けません</h1>' + btn('ホームへ戻る','home','link');
 }
 
 const writeTypes = {
@@ -715,7 +983,7 @@ function writeView(r,type) {
   const reportSend = type === 'report' ? (isRevision ? '修正して再提出する' : '検証結果を提出する') : send;
   return '<header class="page-head"><h1>' + reportTitle + '</h1></header><p class="page-meta-line">' + tip + destination + '</p>' +
     (isRevision ? '<p class="return-reason">差し戻し理由：' + escape(r.decision.reason) + '</p>' : '') +
-    (type === 'chat' && context.quote ? '<div class="quote">' + quoteLink(context.quote) + '</div>' : '') +
+    (type === 'chat' && context.quote ? '<div class="composer-cite"><p>返信先</p>' + citeCard(context.quote) + '</div>' : '') +
     '<form class="compose-form" data-action="' + type + '">' +
     (type === 'share' ? '<label class="field">資料名<input type="text" name="title" required maxlength="80"></label>' : '') +
     '<label class="field">' + (type === 'share' ? '資料の説明' : type==='report'?'検証した内容と結果':type==='thank'?'お礼の言葉':'本文') + '<textarea name="text" maxlength="2000"' +
@@ -763,6 +1031,17 @@ const lock = task => navigator.locks ? navigator.locks.request(key,task) : Promi
 
 root.addEventListener('click',async event => {
   if(!root.contains(event.target)) return;
+  const picked = event.target.closest('[data-pick]');
+  if (picked && !event.target.closest('[data-go]')) {
+    if (busy) return;
+    const kind = picked.dataset.pick;
+    if (kind === 'step') ui.step = Number(picked.dataset.index);
+    if (kind === 'person') ui.person = picked.dataset.id;
+    if (kind === 'agenda') ui.agenda = picked.dataset.id;
+    if (kind === 'ballot') ui.ballot = picked.dataset.tab;
+    render(false);
+    return;
+  }
   const control = event.target.closest('[data-go]');
   if (!control || busy) return;
   const route = control.dataset.go;
@@ -771,7 +1050,10 @@ root.addEventListener('click',async event => {
   if (route === 'add') return chooseCreate();
   if (route === 'progress') return openPage('trace');
   if (route.startsWith('preview:')) return showAttachment(route.slice(8));
-  if (route.startsWith('quote:')) return startWriting('chat',{quote:route.slice(6)});
+  if (route.startsWith('quote:')) {
+    context = {back:'chat', quote:route.slice(6)};
+    return openPage('chat');
+  }
   if (route.startsWith('thank:')) return startWriting('thank',{thanksReport:route.slice(6)});
   if (route.startsWith('write:')) return startWriting(route.slice(6));
   if (route === 'clear-file') {
@@ -954,6 +1236,7 @@ screen.addEventListener('submit',async event => {
       mutate(state => { requireState(sender===person); outcome = saveAction(state,action,settings); });
       return outcome;
     });
+    if (action === 'chat') context.quote = null;
     status.classList.remove('error');status.textContent = message;
     openPage(route);
   } catch (error) {
@@ -1011,31 +1294,98 @@ function timeline(){
   return rows.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
 }
 
-function traceView(r){
-  const c=(data.checks||[]).filter(visibleAt).at(-1);
-  const events=timeline().filter(e=>Date.parse(e.at)<=asOf);
-  const checkBlock = c
-    ? section('試作後の確認結果',`<h3>${escape(c.result)}${c.other||['判断できない','悪化'].includes(c.result)?' ・ 再確認が必要です':''}</h3>
-    <p class="page-meta-line">確認日 ${escape(c.observed)} ／ ${nameOf(c.by)}さん</p>
-    ${bodyText(c.reason)}${c.other?'<p>ほかの要因も考えられます。</p>':''}
-    <p>試作した案　${choices[c.choice]}</p>
-    <div class="stack">${btn('元の検証報告を開く','report:'+c.report)}<b>採用の根拠</b>${fileLink(c.design)}<b>試作に使った設計と試作資料</b>${fileLink(c.prototypeDesign||c.design)}${fileLink(c.proof)}<b>検証資料</b>${fileLink(c.doc)}</div>`)
-    : '<p class="empty-note">この工程の記録はまだありません。</p>';
-  const history = events.length
-    ? '<ul class="' + (admin ? 'timeline-feed' : 'trace-history') + '">' + events.map(e =>
-      '<li><small>' + date(e.at) + '　' + nameOf(e.by) + '</small><h3>' + escape(e.title) + '</h3>' +
-      bodyText(e.detail) + (e.route ? btn('詳細を見る', e.route, 'link') : '') + '</li>').join('') + '</ul>'
-    : '<p class="empty-note">まだ履歴はありません。</p>';
-  if (admin) {
-    return '<header class="page-head"><h1>開発状況</h1></header><section class="overview-card admin-trace"><h2>開発工程</h2>' +
-      stepFigureHtml() + '</section>' + checkBlock +
-      (r.canCheck ? forward(c ? '結果を再確認して追記する' : '試作後の結果を記録する', 'check') : '') +
-      '<section class="overview-card"><h2>報告・資料・確認</h2>' + history + '</section>';
+function relatedHtml(step) {
+  const preferred = ['glove-notes','check-procedure','comparison-v2','button-spec-v1','panel-layout-v1'];
+  const docs = data.docs.filter(visibleAt).slice().sort((a, b) => {
+    const ai = preferred.indexOf(a.id), bi = preferred.indexOf(b.id);
+    if (step === 0 && ai >= 0 && bi >= 0) return preferred.indexOf(a.id) - preferred.indexOf(b.id);
+    return Date.parse(b.at) - Date.parse(a.at);
+  });
+  const shown = (step === 0 ? docs.filter(d => preferred.includes(d.id)) : docs).slice(0, 4);
+  const rows = [];
+  for (const rep of data.reports.filter(visibleAt)) {
+    const title = rep.text.slice(0, 48) + (rep.text.length > 48 ? '…' : '');
+    rows.push('<li><button type="button" class="doc-row" data-go="report:' + escape(rep.id) + '"><small>検証報告</small><strong>' +
+      escape(title) + '</strong><small>' + escape(honor(rep.by)) + '・' + dayLabel(rep.at) + '</small></button></li>');
   }
-  return '<header class="page-head"><h1>開発状況</h1></header><section class="phone-steps"><h2>開発工程</h2>' +
-    stepFigureHtml() + '</section>' + checkBlock +
-    (r.canCheck ? forward(c ? '結果を再確認して追記する' : '試作後の結果を記録する', 'check') : '') +
-    '<h2>報告・判断・共有の履歴</h2>' + history + btn('ホームへ戻る','home');
+  for (const doc of shown) {
+    rows.push('<li><button type="button" class="doc-row" data-go="doc:' + escape(doc.id) + '"><small>' + (doc.file ? '添付ファイル' : '共有資料') +
+      '</small><strong>' + escape(doc.name) + ' ' + escape(doc.version) + '</strong><small>' + escape(honor(doc.by)) + '・' + dayLabel(doc.at) + '</small></button></li>');
+  }
+  if (!rows.length) return '<p class="note">' + escape(flowMissing[step] || '関連する資料はまだありません。') + '</p>';
+  return '<ul class="doc-list">' + rows.join('') + '</ul>';
+}
+function stepSentence(step, idx) {
+  if (step === 0) {
+    const rep = data.reports.filter(visibleAt).at(-1);
+    if (rep) return rep.text;
+  }
+  if (step === 1) {
+    const decision = data.decisions.filter(visibleAt).at(-1);
+    if (decision) return (decision.result === 'approve' ? '承認しました。' : '差し戻しました。') + decision.reason;
+  }
+  if (step === 2) {
+    const adopted = H.adoption(data);
+    if (adopted && visibleAt(adopted)) return adopted.reason;
+  }
+  if (step === 3 && data.vote && visibleAt(data.vote)) return choices[data.vote.choice] + 'に1票を使いました。';
+  if (step === 5) {
+    const check = (data.checks || []).filter(visibleAt).at(-1);
+    if (check) return check.reason;
+  }
+  return step > idx ? flowMissing[step] : flowCopy[step];
+}
+function checkBlockHtml() {
+  const c = (data.checks || []).filter(visibleAt).at(-1);
+  if (!c) return '';
+  return section('試作後の確認結果', '<h3>' + escape(c.result) + (c.other || ['判断できない','悪化'].includes(c.result) ? ' ・ 再確認が必要です' : '') + '</h3>' +
+    '<p class="page-meta-line">確認日 ' + escape(c.observed) + ' ／ ' + honor(c.by) + '</p>' +
+    bodyText(c.reason) + (c.other ? '<p>ほかの要因も考えられます。</p>' : '') +
+    '<p>試作した案　' + choices[c.choice] + '</p><div class="stack">' + btn('元の検証報告を開く', 'report:' + c.report) +
+    '<b>採用の根拠</b>' + fileLink(c.design) + '<b>試作に使った設計と試作資料</b>' + fileLink(c.prototypeDesign || c.design) +
+    fileLink(c.proof) + '<b>検証資料</b>' + fileLink(c.doc) + '</div>');
+}
+function traceView(r) {
+  const steps = stageSteps();
+  const idx = flowIndex();
+  const selected = Number.isInteger(ui.step) ? ui.step : idx;
+  if (admin) {
+    const action = selected === idx ? stepAction(r, selected) : null;
+    const state = stepLabel(steps[selected][1], selected, idx);
+    const list = steps.map(([, st], i) => '<button type="button" data-pick="step" data-index="' + i + '"' +
+      (i === selected ? ' aria-pressed="true"' : '') + '><span class="num' + (i === idx ? ' on' : '') + '">' + (i + 1) +
+      '</span><span>' + flowNames[i] + '<small>' + escape(stepLabel(st, i, idx)) + '</small></span></button>').join('');
+    return '<header class="page-head"><h1>開発状況</h1><span class="page-aside">操作パネルの改良</span></header><div class="work-split"><div class="side-list">' + list +
+      '</div><section class="overview-card"><div class="head-row"><h2>' + flowNames[selected] + '</h2><span class="pill' +
+      (selected === idx ? '' : ' wait') + '">' + escape(state) + '</span></div>' +
+      '<p class="step-lead">' + escape(stepSentence(selected, idx)) + '</p>' +
+      '<div class="meta-pair"><div><span>担当</span><strong>' +
+      flowOwners[selected] + '</strong></div><div><span>状態</span><strong>' + escape(state) + '</strong></div></div>' +
+      (selected === 5 ? checkBlockHtml() : '') +
+      (action ? forward(action[0], action[1]) : '') +
+      '<h3 class="materials-title">関連する資料</h3>' + relatedHtml(selected) + '</section></div>';
+  }
+  const action = stepAction(r, idx);
+  const events = data.docs.filter(visibleAt).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 3);
+  const rows = steps.map(([, st], i) => {
+    if (i === idx) return '';
+    const label = '<span>' + flowNames[i] + '</span><small>' + escape(stepLabel(st, i, idx)) + '</small>';
+    return i < idx
+      ? '<button type="button" class="flow-step" data-pick="step" data-index="' + i + '">' + label + '</button>'
+      : '<div class="flow-step is-future">' + label + '</div>';
+  }).join('');
+  const phoneSelected = Number.isInteger(ui.step) && ui.step !== idx ? ui.step : idx;
+  const shown = phoneSelected;
+  return '<header class="page-head"><h1>開発状況</h1></header><section class="flow-card"><p class="flow-kicker">操作パネルの改良</p>' +
+    '<h2>開発工程 ' + (idx + 1) + '/6</h2><div class="flow-bar" aria-hidden="true"><span style="width:' + Math.round((idx + 1) / 6 * 100) + '%"></span></div>' +
+    '<div class="flow-now"><p class="flow-tag">' + escape(stepLabel(steps[shown][1], shown, idx)) + '</p><h3>' + flowNames[shown] +
+    '</h3><p class="step-lead">' + escape(stepSentence(shown, idx)) + '</p><p class="note">担当：' + flowOwners[shown] + '</p>' +
+    (shown === idx && action ? forward(action[0], action[1]) : '') + '</div>' + rows + '</section>' +
+    (shown === 5 ? checkBlockHtml() : '') +
+    '<h2>最近の記録</h2>' + (events.length ? '<ul class="activity-list">' + events.map(doc =>
+      '<li><button type="button" class="activity-open" data-go="doc:' + escape(doc.id) + '"><span><strong>' +
+      escape(doc.name) + ' ' + escape(doc.version) + '</strong><small>' + escape(honor(doc.by)) + '・' + date(doc.at) +
+      '</small></span></button></li>').join('') + '</ul>' : '<p class="empty-note">まだ記録はありません。</p>');
 }
 
 function checkView(r){
@@ -1058,19 +1408,24 @@ function checkView(r){
 }
 
 function trialView(r){
-  if(!r.report||!['mori','tanaka'].includes(person))return missing();
-  return '<header class="page-head"><h1>評価ルール</h1></header>'+
-    '<p class="rules-note">試算は確定したポイントと議決権を変えません。佐藤さんの10ptを、承認時と成果確認時に分けて比べます。</p>'+
-    '<div class="rules-layout"><form class="compose-form stack" data-action="trial" id="trial">'+
+  if(!['mori','tanaka'].includes(person))return missing();
+  const stats = H.evaluate(data, asOf, 100);
+  const nowRule = stats.approved
+    ? '<div><span>いまの割合</span><strong>100%</strong></div><div><span>確定</span><strong>' + stats.confirmed + 'pt</strong></div><div><span>承認時</span><strong>' + stats.initial + 'pt</strong></div><div><span>成果確認時</span><strong>' + (stats.confirmed - stats.initial) + 'pt</strong></div><div><span>保留</span><strong>' + stats.pending + 'pt</strong></div><div><span>成果</span><strong>' + escape(stats.actual) + '</strong></div>'
+    : '<div><span>付与</span><strong>なし</strong></div><div><span>未確認</span><strong>0ptにしない</strong></div>';
+  return '<header class="page-head"><h1>評価ルール</h1><span class="page-aside">保存されない試算</span></header>'+
+    '<div class="rules-layout"><section class="overview-card"><h2>いまの規則</h2><div class="line-rows"><div><span>承認1件</span><strong>最大 10pt</strong></div>'+nowRule+'<div><span>感謝・票・説明会枠</span><strong>点数と別</strong></div></div><p class="note">確定した10ptは、あとの試算で減らしません。</p></section>'+
+    '<form class="compose-form stack" data-action="trial" id="trial">'+
     '<h2>変える条件</h2>'+
     `<label>基準日<input type="date" name="day" value="${H.day(now())}" max="${H.day(now())}"></label>
     <label>比較する時点<select name="moment"></select></label>
-    <label>承認時に確定する割合　<output id="ratioValue">60%</output>
+    <label class="ratio-field">承認時に確定する割合<output id="ratioValue">60%</output>
     <input name="ratio" type="range" min="0" max="100" value="60"></label>
     <label>試作後の結果<select name="scenario">${['記録どおり','未確認',...H.results].map(t=>'<option>'+t+'</option>').join('')}</select></label>
-    <p class="rules-locked">仮定の結果であり、確定済みの評価は保存されません。</p></form>
+    <p class="note">成果の仮定は未確定です。採用前は、改善や変化なしを選べません。この操作は保存されません。</p></form>
     <div id="estimate" aria-live="polite"></div></div>`+
-    btn('閉じる',admin?'home':reportRoute(r.report));
+    '<div class="ai-bar"><p>活動時の評価と、その後に確認された成果を比較します。</p><details><summary>改善案を見る</summary><p class="note">割合を動かしても、確定した点と票と説明会枠は保存されたままです。</p></details></div>'+
+    btn('閉じる', admin || !r.report ? 'home' : reportRoute(r.report));
 }
 function calculate(reset){
   const form=screen.querySelector('#trial');
@@ -1093,11 +1448,7 @@ function calculate(reset){
   scenario.disabled=!original.adopted;
   if(scenario.disabled)scenario.selectedIndex=0;
   const sample=H.evaluate(data,at,percent,scenario.value);
-  if(admin&&recordEl){
-    const events=timeline().filter(e=>Date.parse(e.at)<=at);
-    recordEl.innerHTML=section('この時点までの経緯',
-      list(events.slice().reverse().map(e=>'<small>'+date(e.at)+'　'+nameOf(e.by)+'</small><h3>'+escape(e.title)+'</h3>'),'この時点までに記録された活動はありません。'));
-  }
+  if(admin&&recordEl) recordEl.replaceChildren();
   const column=(label,v)=>`<article><h3>${label}</h3><strong>${v.confirmed}点確定</strong>
     <p>承認時 ${v.initial}点<br>成果確認時 ${v.confirmed-v.initial}点<br>保留 ${v.pending}点<br>付与対象外 ${v.excluded}点</p></article>`;
   screen.querySelector('#estimate').innerHTML=section('佐藤さんのリワード',
@@ -1140,6 +1491,15 @@ render();
       render();
     },
     rights(actor) { return rights(data, actor || person); },
+    loadStart(kind) {
+      const next = kind === 'live' ? seedOperating() : seed();
+      localStorage.setItem(key, JSON.stringify(next));
+      data = next;
+      ui = {step:null, person:'sato', agenda:'p01', ballot:null};
+      context = {};
+      notifyPeers();
+      openPage('home');
+    },
     read, mutate, people, nameOf, stageSteps, stageLabel,
   };
   peers.push({root, syncFromPeer});

@@ -68,6 +68,8 @@
     if (clockEl) clockEl.textContent = clock();
     const asof = document.getElementById('stage-asof');
     if (asof) asof.value = session.asof || 'now';
+    const mode = document.getElementById('stage-mode');
+    if (mode && phoneApp) mode.value = phoneApp.getData()?.demoMode === 'live' ? 'live' : 'start';
 
     const notice = document.getElementById('phone-notice');
     if (notice) {
@@ -108,9 +110,12 @@
     saveSession(session);
     if (!adminApp) return;
     if (tab === 'rules') {
-      const r = adminApp.rights();
-      if (r.report && ['tanaka', 'mori'].includes(adminApp.getPerson())) adminApp.openPage('trial', false);
-      else adminApp.openPage('home', false);
+      if (['tanaka', 'mori'].includes(adminApp.getPerson())) adminApp.openPage('trial', false);
+      else {
+        session.adminTab = 'overview';
+        saveSession(session);
+        adminApp.openPage('home', false);
+      }
     } else if (tab === 'progress') {
       adminApp.openPage('trace', false);
     } else if (tab === 'merit') {
@@ -201,6 +206,21 @@
       adminApp?.setPerson(event.target.value);
       setAdminTab('overview');
       syncChrome();
+    });
+    document.getElementById('stage-mode')?.addEventListener('change', event => {
+      const kind = event.target.value === 'live' ? 'live' : 'start';
+      const current = phoneApp?.getData()?.demoMode === 'live' ? 'live' : 'start';
+      if (kind === current) return;
+      if (!window.confirm('開始状態を切り替えます。いまの投稿と判断は、選んだ状態の記録に置き換わります。')) {
+        event.target.value = current;
+        return;
+      }
+      phoneApp.loadStart(kind);
+      adminApp.refresh();
+      session.asof = 'now';
+      saveSession(session);
+      applyAsOf();
+      setAdminTab('overview');
     });
     document.getElementById('stage-asof')?.addEventListener('change', event => {
       session.asof = event.target.value;

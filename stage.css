@@ -193,8 +193,20 @@
   background: var(--text-on-dark);
 }
 
-.stage-device[data-view="home"] .stage-phone-top {
+.stage-device .stage-phone-top {
   display: none;
+}
+.stage-device[data-view="chat"] #phone-screen.stage-phone-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stage-device[data-view="chat"] .chat-screen {
+  flex: 1;
+  min-height: 0;
+}
+.stage-device[data-view="chat"] .chat-log {
+  overflow: auto;
 }
 
 .stage-phone-top {

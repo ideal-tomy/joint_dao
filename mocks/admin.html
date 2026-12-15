@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理画面モック｜医療機器共同開発</title>
+<style>
+  :root {
+    --text-body: #18232B;
+    --text-action: #005445;
+    --text-error: #862820;
+    --text-on-dark: #FFFFFF;
+    --line: #D5E0E2;
+    --wash: #E4F2ED;
+    --page: #F4F7F7;
+    --track: #E4EAE8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #E8EFEC;
+    color: var(--text-body);
+    font: 15px/1.5 "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  button, input, select { font: inherit; color: var(--text-body); }
+  button { cursor: pointer; }
+  h1, h2, h3, p { margin: 0; }
+  .gallery-head { padding: 28px 32px 8px; max-width: 1100px; }
+  .gallery-head h1 { font-size: 22px; margin-bottom: 8px; }
+  .gallery-head p { font-weight: 700; }
+  .gallery-head a { color: var(--text-action); font-weight: 800; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tools button {
+    border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 800;
+  }
+  .tools button[aria-pressed="true"] { background: var(--text-action); border-color: var(--text-action); color: var(--text-on-dark); }
+  .stack { display: grid; gap: 28px; padding: 16px 32px 48px; }
+  .shot > p { margin: 8px 0 0; font-weight: 700; max-width: 963px; }
+  .pane {
+    width: 963px;
+    background: #fff;
+    border: 1px solid #C5D5D0;
+    border-radius: 12px;
+    padding: 12px 16px 16px;
+    box-shadow: 0 12px 32px #18232B1A;
+  }
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin: 0 0 12px; }
+  .tabs button {
+    border: 0; border-bottom: 3px solid transparent; background: transparent; min-height: 40px; padding: 6px 12px; font-weight: 800;
+  }
+  .tabs button[aria-current="page"] { color: var(--text-action); border-bottom-color: var(--text-action); }
+  .page-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .page-title h2 { font-size: 18px; }
+  .page-title span, .muted { font-size: 13px; font-weight: 700; }
+  .split { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .split.people { grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.8fr); }
+  .card, .step-nav, .side-list, table, .detail { background: #fff; }
+  .step-nav, .side-list { display: grid; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .step-nav button, .side-list button, .row-btn {
+    display: flex; gap: 8px; align-items: center; width: 100%; text-align: left;
+    border: 0; border-bottom: 1px solid var(--line); background: #fff; padding: 8px 10px; font-weight: 800;
+  }
+  .step-nav button:last-child, .side-list button:last-child { border-bottom: 0; }
+  .step-nav button[aria-current="true"], .side-list button[aria-current="true"], tr[aria-selected="true"] {
+    background: var(--wash);
+  }
+  .num {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: var(--track); font-size: 13px; font-weight: 800;
+  }
+  .num.on { background: var(--text-action); color: var(--text-on-dark); }
+  .step-nav small, .side-list small, td small { display: block; font-size: 12px; font-weight: 700; }
+  .detail { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+  .detail h3 { font-size: 16px; }
+  .head-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .pill { border-radius: 999px; background: var(--text-action); color: var(--text-on-dark); font-size: 12px; font-weight: 800; padding: 3px 8px; }
+  .pill.wait { background: var(--track); color: var(--text-body); }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .meta div, .stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--page); }
+  .meta dt, .stat span, .k { font-size: 12px; font-weight: 800; }
+  .meta dd { margin: 2px 0 0; font-weight: 800; }
+  .rows { display: grid; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .rows div, .log li {
+    display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-weight: 700;
+  }
+  .rows div:last-child, .log li:last-child { border-bottom: 0; }
+  .log { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .stat strong { display: block; margin-top: 2px; font-size: 18px; color: var(--text-action); }
+  .stat strong.body { color: var(--text-body); font-size: 16px; }
+  .two { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 10px; margin-bottom: 10px; }
+  .block { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .block h3 { font-size: 14px; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); font-weight: 700; vertical-align: top; }
+  th { font-size: 12px; background: var(--page); }
+  tr { cursor: pointer; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .chart { height: 150px; }
+  .chart text { fill: var(--text-body); font-weight: 700; }
+  .axis { stroke: var(--line); }
+  .note { font-weight: 700; }
+  .rules { display: grid; grid-template-columns: 0.9fr 0.9fr 1.2fr; gap: 10px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .compare article { background: var(--page); border-radius: 10px; padding: 8px; }
+  .compare strong { display: block; color: var(--text-action); font-size: 18px; margin: 4px 0; }
+  input[type="range"] { width: 100%; accent-color: var(--text-action); }
+  .ai { margin-top: 10px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .ghost {
+    border: 1px solid var(--text-action); background: #fff; color: var(--text-action); border-radius: 8px;
+    min-height: 40px; padding: 6px 12px; font-weight: 800; flex: none;
+  }
+  .overview-note { padding: 28px 8px; font-weight: 800; max-width: 640px; }
+  .side-label { padding: 8px 10px 0; font-size: 12px; font-weight: 800; }
+  .choice-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice-mini div { border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-weight: 800; }
+  .diagram { height: 46px; margin-top: 6px; border-radius: 8px; background: #18232B; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .diagram i { width: 42px; height: 26px; border-radius: 6px; background: #E4EAE8; display: block; }
+  .diagram b { color: var(--text-on-dark); }
+  .diagram.press { gap: 3px; }
+  .diagram.press i:last-child { background: #8FCBB8; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="gallery-head">
+  <h1>管理画面モック</h1>
+  <p id="overview-keep">概要はいまの画面のままにします。ここにあるのは開発状況、貢献評価、投票、参加者、評価ルールです。幅963pxは、画面幅1440pxのときの管理本文です。1280pxのときは803pxです。点数は<a href="../12_運営中データ設計.md">運営中データ</a>に合わせ、他の参加者のptは作っていません。</p>
+  <div class="tools" role="group" aria-label="時点">
+    <button type="button" data-state="now" aria-pressed="true">運営中の初期</button>
+    <button type="button" data-state="approved" aria-pressed="false">承認直後</button>
+    <button type="button" data-state="grant" aria-pressed="false">1票が付いたあと</button>
+  </div>
+  <div class="tools" role="group" aria-label="幅">
+    <button type="button" data-width="963" aria-pressed="true">1440pxの幅</button>
+    <button type="button" data-width="803" aria-pressed="false">1280pxの幅</button>
+  </div>
+</header>
+<div class="stack">
+  <section class="shot" id="trace">
+    <article class="pane" data-page="trace"></article>
+    <p>工程を選ぶと、その工程の担当、操作、資料、記録が出ます。概要の4つの数字は繰り返していません。</p>
+  </section>
+  <section class="shot" id="merit">
+    <article class="pane" data-page="merit"></article>
+    <p>サマリー、推移、内訳、参加者の一覧、選んだ人の根拠です。承認前は確定した点が無く、承認後の確定は佐藤さんの10ptだけです。成果が未確認でも0ptとは書きません。</p>
+  </section>
+  <section class="shot" id="ballot">
+    <article class="pane" data-page="ballot"></article>
+    <p>議題の一覧と、選んだ議題の中身を分けています。途中の票数は、投票が確定するまで出しません。</p>
+  </section>
+  <section class="shot" id="people">
+    <article class="pane" data-page="people"></article>
+    <p>名前、所属、役割、提供内容、票を一覧にし、選んだ人の実績と参加条件を右に出します。</p>
+  </section>
+  <section class="shot" id="rules">
+    <article class="pane" data-page="rules"></article>
+    <p>いまの規則、変える条件、試算を同時に見ます。割合を動かしても保存されず、票と説明会枠は動きません。</p>
+  </section>
+</div>
+<script>
+const tabs = ['概要','開発状況','貢献評価','投票','参加者','評価ルール'];
+const tabId = {概要:'overview', 開発状況:'trace', 貢献評価:'merit', 投票:'ballot', 参加者:'people', 評価ルール:'rules'};
+const steps = [
+  ['現場検証','佐藤さん・みなと医療センター'],
+  ['報告の確認','田中さん・みなと医療センター'],
+  ['改善案の採用','森さん・共同開発事務局'],
+  ['試作案の投票','佐藤さん（票があるとき）'],
+  ['試作・共有','北野製作所'],
+  ['成果の確認','田中さん・みなと医療センター']
+];
+const people = [
+  ['tanaka','田中','みなと医療センター','現場責任者','課題と検証環境'],
+  ['sato','佐藤','みなと医療センター','現場調整担当','夜勤の手配と検証報告'],
+  ['ito','伊藤','設計チーム','設計者','設計資料'],
+  ['kitano','北野製作所','北野製作所','試作担当','試作品'],
+  ['aoba','青葉基金','青葉基金','資金支援者','試作費'],
+  ['mori','森','共同開発事務局','運営者','運営と記録']
+];
+let mode = 'now';
+let pageWidth = 963;
+let stepIndex = 0;
+let personId = 'sato';
+let agendaId = 'p01';
+let ratio = 60;
+let showAi = false;
+
+const currentStep = () => mode === 'now' ? 0 : mode === 'approved' ? 2 : 3;
+const approved = () => mode !== 'now';
+const granted = () => mode === 'grant';
+
+function stepState(i) {
+  const cur = currentStep();
+  if (i < cur) {
+    if (i === 0) return '完了';
+    if (i === 1) return '確認済み';
+    if (i === 2) return '記録済み';
+    return '完了';
+  }
+  if (i === cur) return i === 3 && granted() ? '受付中' : '進行中';
+  if (i === 3) return '準備中';
+  if (i === 5) return '未確認';
+  return '未着手';
+}
+
+function nav(active) {
+  return '<div class="tabs" role="tablist">' + tabs.map(label =>
+    '<button type="button" data-go="' + tabId[label] + '"' + (tabId[label] === active ? ' aria-current="page"' : '') + '>' + label + '</button>'
+  ).join('') + '</div>';
+}
+
+function title(text, aside) {
+  return '<div class="page-title"><h2>' + text + '</h2><span>' + aside + '</span></div>';
+}
+
+function detailFor(i) {
+  const st = stepState(i);
+  const docs = {
+    0: [['夜勤検証の手順 v1','田中さん・11月21日'],['試作比較メモ v2','伊藤さん・12月5日'],['手袋での操作メモ v1','佐藤さん・11月28日']],
+    1: approved() ? [['検証報告 第1版','佐藤さん・12月15日'],['承認の記録','田中さん・確定10pt']] : [['検証報告','まだ届いていません']],
+    2: [['試作比較メモ v2','採用時に選ぶ設計資料'],['採用の記録', mode === 'now' || mode === 'approved' ? 'まだありません。票は自動では付きません' : '記録済み。票は別操作です']],
+    3: [['試作比較メモ v2','Aは間隔、Bは反応'],['意見','4件。賛同は1件のままでは議題になりません']],
+    4: [['北野製作所の試作資料','まだ共有されていません']],
+    5: [['試作後の確認','未確認です。0ptではありません']]
+  }[i];
+  const action = {
+    0: mode === 'now' ? '佐藤さんが、手袋を着けた状態の押し間違いを報告します。' : '報告は提出済みです。',
+    1: approved() ? '田中さんが承認し、佐藤さんの確定は10ptです。成果は未確認のままです。' : '報告が届いてから、田中さんが確認します。承認前の点数はありません。',
+    2: mode === 'grant' ? '改善案は記録済みです。この記録では票は増えていません。' : '森さんが採用理由と設計資料を記録します。ここを記録しても票は0のままです。',
+    3: granted() ? '佐藤さんにP-01の1票が付いています。まだ投票していません。' : '票は、承認と採用のあと、森さんが別に付与します。',
+    4: '北野製作所が、試作したパネルの資料を共有します。点は付きません。',
+    5: '投票と試作資料のあと、田中さんが使いやすさを記録します。承認時の10ptは、この記録では減りません。'
+  }[i];
+  return '<div class="detail"><div class="head-row"><h3>' + steps[i][0] + '</h3><span class="pill' + (i === currentStep() ? '' : ' wait') + '">' + st + '</span></div>' +
+    '<div class="meta"><div><span class="k">担当</span><strong>' + steps[i][1] + '</strong></div><div><span class="k">状態</span><strong>' + st + '</strong></div></div>' +
+    '<p class="note">' + action + '</p><h3>関連する資料</h3><div class="rows">' +
+    docs.map(([name, who]) => '<div><span>' + name + '</span><span>' + who + '</span></div>').join('') +
+    '</div></div>';
+}
+
+function renderTrace() {
+  const cur = currentStep();
+  return nav('trace') + title('開発状況', '操作パネルの改良') +
+    '<div class="split"><div class="step-nav">' + steps.map((step, i) =>
+      '<button type="button" data-step="' + i + '"' + (i === stepIndex ? ' aria-current="true"' : '') + '><span class="num' + (i <= cur ? ' on' : '') + '">' + (i + 1) +
+      '</span><span>' + step[0] + '<small>' + stepState(i) + '</small></span></button>'
+    ).join('') + '</div>' + detailFor(stepIndex) + '</div>';
+}
+
+function meritStats() {
+  if (!approved()) {
+    return [
+      ['評価の対象', '報告なし', true],
+      ['確定ポイント', 'まだない', true],
+      ['成果', '未確認', true],
+      ['追加で見込める点', 'まだない', true]
+    ];
+  }
+  return [
+    ['評価の対象', '報告 1件', false],
+    ['確定ポイント', '10pt', false],
+    ['成果', '未確認', true],
+    ['追加で見込める点', '成果の確認後', true]
+  ];
+}
+
+function chart() {
+  if (!approved()) {
+    return '<p class="note">確定した点はまだありません。11月の資料共有や会話は、点数の推移には入れません。</p>';
+  }
+  return '<svg class="chart" viewBox="0 0 460 150" role="img" aria-label="確定ポイントの推移">' +
+    '<line class="axis" x1="40" y1="16" x2="40" y2="112"/>' +
+    '<line class="axis" x1="40" y1="112" x2="440" y2="112"/>' +
+    '<text x="8" y="22" font-size="12">10pt</text>' +
+    '<text x="52" y="132" font-size="12">11月</text>' +
+    '<text x="180" y="132" font-size="12">12月上旬</text>' +
+    '<text x="330" y="132" font-size="12">12月15日</text>' +
+    '<circle cx="360" cy="28" r="5" fill="#005445"/>' +
+    '<text x="372" y="32" font-size="12" fill="#005445" font-weight="800">10pt</text>' +
+    '</svg><p class="note">11月と12月上旬に確定した点はありません。12月15日の承認で、佐藤さんに10ptが確定しています。</p>';
+}
+
+function breakdown() {
+  if (!approved()) {
+    return '<p class="note">点数の内訳は、報告の承認後に出ます。設計3件、手順1件、資金の確認1件は提供の記録で、点数ではありません。</p>';
+  }
+  return '<div class="rows"><div><span>現場の検証・佐藤さん</span><span>確定 10pt</span></div>' +
+    '<div><span>設計・伊藤さん</span><span>点数の対象外</span></div>' +
+    '<div><span>試作・北野製作所</span><span>未確認</span></div>' +
+    '<div><span>資金・青葉基金</span><span>点数の対象外</span></div>' +
+    '<div><span>運営・森さん</span><span>点数の対象外</span></div></div>' +
+    '<p class="note">1件の10ptを、関係者へ重ねて配っていません。</p>';
+}
+
+function meritRow(id) {
+  const name = people.find(p => p[0] === id);
+  const vote = id === 'sato' && granted() ? '1票' : '0票';
+  const map = {
+    sato: approved() ? ['報告 1件', '10pt', '未確認', vote] : ['報告はまだない', '未確定', '未確認', '0票'],
+    ito: ['資料 3件', '対象外', '提供の記録', '0票'],
+    kitano: ['資料はまだない', '対象外', '未確認', '0票'],
+    aoba: ['支援 1件', '対象外', '説明会枠 1', '0票'],
+    tanaka: [approved() ? '承認 1件' : '確認はまだない', '対象外', approved() ? '成果は未確認' : '確認者', '0票'],
+    mori: [granted() ? '付与 1件' : '資金確認 1件', '対象外', '運営の記録', '0票']
+  };
+  return [name[1], ...map[id]];
+}
+
+function personDetail(id) {
+  const row = people.find(p => p[0] === id);
+  const who = row[1].length <= 2 ? row[1] + 'さん' : row[1];
+  const points = id === 'sato' ? (approved() ? '確定 10pt。成果は未確認。' : '確定した点はまだありません。') : 'この人の活動に、貢献ptは付いていません。';
+  const vote = id === 'sato' ? (granted() ? 'P-01 に1票。点とは別です。' : 'この議題の票はまだありません。') : (id === 'aoba' ? '現場の票は0。説明会の枠が1つあります。' : 'この議題の票は0です。');
+  const basis = id !== 'sato' ? '点数の根拠になる承認は、この人にはありません。'
+    : approved() ? '田中さんの承認。規則 v0.2。承認時の割合100%で10pt。成果は未確認のため、追加も取消もしていません。'
+    : '承認が無いため、確定の根拠はまだありません。';
+  const pending = id === 'sato'
+    ? (approved() ? '試作後の成果は未確認です。確定10ptは残します。' : '検証報告はまだ届いていません。')
+    : '将来の追加評価は、この人の点数としては置いていません。';
+  return '<section class="block"><h3>' + who + '</h3><p class="note">' + row[2] + '・' + row[3] + '</p><p class="note">' + points + '</p><p class="note">' + vote + '</p></section>' +
+    '<section class="block"><h3>根拠と規則</h3><p class="note">' + basis + '</p><p class="note">試算でこの欄は変わりません。</p></section>' +
+    '<section class="block"><h3>確認待ちと将来</h3><p class="note">' + pending + '</p><p class="note">数か月後の再確認は、まだ期間前です。</p></section>';
+}
+
+function renderMerit() {
+  const stats = meritStats().map(([k, v, plain]) =>
+    '<article class="stat"><span>' + k + '</span><strong' + (plain ? ' class="body"' : '') + '>' + v + '</strong></article>'
+  ).join('');
+  const head = '<tr><th>参加者</th><th>活動</th><th>確定</th><th>成果・提供</th><th>票</th></tr>';
+  const body = people.map(p => {
+    const cells = meritRow(p[0]);
+    return '<tr data-person="' + p[0] + '"' + (p[0] === personId ? ' aria-selected="true"' : '') + '>' +
+      cells.map(cell => '<td>' + cell + '</td>').join('') + '</tr>';
+  }).join('');
+  return nav('merit') + title('貢献評価', '規則 v0.2') +
+    '<div class="stats">' + stats + '</div><div class="two"><section class="block"><h3>確定ポイントの推移</h3>' + chart() +
+    '</section><section class="block"><h3>点数の内訳</h3>' + breakdown() + '</section></div>' +
+    '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
+    '<div class="three">' + personDetail(personId) + '</div>';
+}
+
+function agendaDetail() {
+  if (agendaId === 'p02') {
+    return '<div class="detail"><div class="head-row"><h3>説明会の開催日</h3><span class="pill wait">未実施</span></div>' +
+      '<p class="note">P-02は閲覧だけです。票は配っていません。青葉基金の説明会枠とは別の決定です。</p>' +
+      '<h3>投票結果</h3><p class="note">開催日はまだ決まっていません。</p></div>';
+  }
+  if (agendaId.startsWith('op')) {
+    const opinions = {
+      op1: ['佐藤さん・12月8日', '手袋のまま押すと隣に触れます。次の試作は、ボタン間隔を広げる案を優先して検証したいです。', '賛同 1/2。議題ではありません。'],
+      op2: ['伊藤さん・12月9日', '押したときの反応が弱いと、押したつもりが未入力になります。', '賛同 0/2。'],
+      op3: ['北野製作所・12月10日', '試作は1案ずつが確実です。先にどちらを作るかは、現場の報告のあとで決めたいです。', '賛同 0/2。'],
+      op4: ['田中さん・12月12日', '検証では、手袋ありとなしを混ぜないでください。条件は手袋着用に揃えます。', '賛同 0/2。']
+    }[agendaId];
+    return '<div class="detail"><div class="head-row"><h3>意見</h3><span class="pill wait">議題の前</span></div>' +
+      '<p class="note">' + opinions[0] + '</p><p class="note">' + opinions[1] + '</p><p class="note">' + opinions[2] + ' 賛同は投票ではありません。</p></div>';
+  }
+  const status = granted() ? '受付中' : '準備中';
+  const rights = granted()
+    ? '佐藤さん 1票。田中さん、森さん、伊藤さん、北野製作所、青葉基金は0票です。'
+    : '付与前です。佐藤さんを含め、この議題の票はまだありません。';
+  return '<div class="detail"><div class="head-row"><h3>次に試す操作</h3><span class="pill' + (granted() ? '' : ' wait') + '">' + status + '</span></div>' +
+    '<div class="meta"><div><span class="k">議題</span><strong>P-01</strong></div><div><span class="k">期間</span><strong>実演中</strong></div></div>' +
+    '<p class="note">' + rights + '</p>' +
+    '<div class="choice-mini"><div>ボタンの間隔を広げる<span class="diagram" aria-hidden="true"><i></i><b>↔</b><i></i></span></div>' +
+    '<div>押したときの反応を強める<span class="diagram press" aria-hidden="true"><i></i><i></i></span></div></div>' +
+    '<h3>関連する改善提案</h3><div class="rows"><div><span>間隔を優先したい</span><span>賛同 1/2</span></div>' +
+    '<div><span>反応を強める案も残したい</span><span>賛同 0/2</span></div></div>' +
+    '<h3>投票結果</h3><p class="note">まだ投票がありません。この議題は、確定したあとで選択と使用した票を公開します。途中の票数は出しません。</p></div>';
+}
+
+function renderBallot() {
+  const p01 = granted() ? '受付中' : '準備中';
+  const items = [
+    ['p01', 'P-01 次に試す操作', p01],
+    ['p02', 'P-02 説明会の開催日', '未実施'],
+    ['op1', '間隔を優先して検証したい', '賛同 1/2'],
+    ['op2', '反応を強める案も残したい', '賛同 0/2'],
+    ['op3', '試作は報告のあとで決めたい', '賛同 0/2'],
+    ['op4', '条件は手袋着用に揃える', '賛同 0/2']
+  ];
+  return nav('ballot') + title('投票', '開票は確定後') +
+    '<div class="split"><div class="side-list"><p class="side-label">議題</p>' +
+    items.slice(0, 2).map(([id, label, st]) =>
+      '<button type="button" data-agenda="' + id + '"' + (agendaId === id ? ' aria-current="true"' : '') + '><span>' + label + '<small>' + st + '</small></span></button>'
+    ).join('') + '<p class="side-label">議題になっていない意見</p>' +
+    items.slice(2).map(([id, label, st]) =>
+      '<button type="button" data-agenda="' + id + '"' + (agendaId === id ? ' aria-current="true"' : '') + '><span>' + label + '<small>' + st + '</small></span></button>'
+    ).join('') + '</div>' + agendaDetail() + '</div>';
+}
+
+function renderPeople() {
+  const head = '<tr><th>名前</th><th>所属</th><th>役割</th><th>提供内容</th><th>票</th></tr>';
+  const body = people.map(p => {
+    const vote = p[0] === 'sato' && granted() ? '1' : '0';
+    return '<tr data-person="' + p[0] + '"' + (p[0] === personId ? ' aria-selected="true"' : '') + '><td>' + p[1] +
+      '</td><td>' + p[2] + '</td><td>' + p[3] + '</td><td>' + p[4] + '</td><td>' + vote + '</td></tr>';
+  }).join('');
+  const row = people.find(p => p[0] === personId);
+  const offer = {
+    sato: '夜勤の手配と、手袋を着けた検証の報告。受け取る点は、承認後に最大10pt。',
+    tanaka: '現場の課題と検証環境。報告の確認と、試作後の記録を担当します。',
+    ito: '比較条件と配置案。今回の追加の票は0です。',
+    kitano: '試作品と試作条件。資料はまだ共有されていません。',
+    aoba: '試作費。説明会に参加できる枠が1つ。現場の票は0です。',
+    mori: '採用の記録と、票の付与。付与は採用とは別の操作です。'
+  }[personId];
+  const history = personId === 'sato'
+    ? (approved() ? '12月15日に報告し、田中さんが承認しています。' : '11月28日に手袋のメモを添付し、12月8日に意見を出しています。報告はまだです。')
+    : '一覧の提供内容が、いま確認できる活動です。';
+  return nav('people') + title('参加者', '6名・組織') +
+    '<div class="split people"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
+    '<div class="detail"><div class="head-row"><h3>' + row[1] + '</h3><span class="pill wait">' + row[3] + '</span></div>' +
+    '<p class="note">' + row[2] + '</p><h3>参加条件</h3><p class="note">' + offer + '</p>' +
+    '<h3>活動</h3><p class="note">' + history + '</p><h3>この議題の票</h3><p class="note">' +
+    (personId === 'sato' && granted() ? 'P-01 に1票あります。' : '0票です。') + '</p></div></div>';
+}
+
+function trialColumns() {
+  if (!approved()) {
+    return '<article><h3>現行 100%</h3><strong>付与なし</strong><p>報告前です。割合を変えても、どちらも確定しません。</p></article>' +
+      '<article><h3>変更 ' + ratio + '%</h3><strong>付与なし</strong><p>未承認を0ptとは書きません。付与そのものがまだありません。</p></article>';
+  }
+  const initial = Math.floor(10 * ratio / 100);
+  const pending = 10 - initial;
+  const same = ratio === 100;
+  return '<article><h3>現行 100%</h3><strong>確定 10pt</strong><p>承認時 10pt<br>成果確認時 0pt<br>保留 0pt<br>成果の記録は未確認</p></article>' +
+    '<article><h3>変更 ' + ratio + '%</h3><strong>確定 ' + initial + 'pt</strong><p>承認時 ' + initial + 'pt<br>成果確認時 0pt<br>保留 ' + pending + 'pt<br>' +
+    (same ? '現行と同じ割合です。' : '成果は未確認のため、残りは保留です。端数は切り捨てます。') + '</p></article>';
+}
+
+function renderRules() {
+  return nav('rules') + title('評価ルール', '保存されない試算') +
+    '<div class="rules"><section class="block"><h3>いまの規則</h3><div class="rows">' +
+    '<div><span>承認1件</span><span>最大 10pt</span></div>' +
+    '<div><span>いまの割合</span><span>100%</span></div>' +
+    '<div><span>未確認</span><span>0ptにしない</span></div>' +
+    '<div><span>感謝・票・説明会枠</span><span>点数と別</span></div></div>' +
+    '<p class="note">確定した10ptは、あとからの試算で減らしません。</p></section>' +
+    '<section class="block"><h3>変える条件</h3><p class="note">承認時に確定する割合</p>' +
+    '<p><strong id="ratio-label">' + ratio + '%</strong></p>' +
+    '<input id="ratio" type="range" min="0" max="100" value="' + ratio + '" aria-label="承認時に確定する割合">' +
+    '<p class="note">成果の仮定は未確認です。採用前は、改善や変化なしを選べません。</p>' +
+    '<p class="note">この操作は保存されません。</p></section>' +
+    '<section class="block"><h3>試算の比較</h3><div class="compare">' + trialColumns() + '</div>' +
+    '<p class="note">票は ' + (granted() ? '佐藤さんに1票' : '0票') + '。説明会枠は1。感謝は0件。割合では動きません。</p></section></div>' +
+    '<section class="block ai"><div><h3>提案</h3><p class="note">活動時の評価と、その後に確認された成果を比較します。</p>' +
+    (showAi ? '<p class="note">承認時の割合を下げると、成果が確認できるまで残りが保留になります。遅いこと自体を罰する表示にはしません。</p>' : '') +
+    '</div><button class="ghost" type="button" id="ai">改善案を見る</button></section>';
+}
+
+const views = {trace: renderTrace, merit: renderMerit, ballot: renderBallot, people: renderPeople, rules: renderRules, overview: () =>
+  nav('overview') + '<p class="overview-note">概要は、いまの管理画面のままです。数値、工程、対応事項、最近の活動の配置はこのモックでは変えていません。</p>'};
+
+function paint() {
+  document.querySelectorAll('.pane').forEach(pane => {
+    pane.style.width = pageWidth + 'px';
+    pane.innerHTML = views[pane.dataset.page]();
+  });
+}
+
+document.querySelector('.stack').addEventListener('click', event => {
+  const go = event.target.closest('[data-go]');
+  const step = event.target.closest('[data-step]');
+  const person = event.target.closest('[data-person]');
+  const agenda = event.target.closest('[data-agenda]');
+  if (go) {
+    const target = go.dataset.go === 'overview' ? 'overview-keep' : go.dataset.go;
+    document.getElementById(target)?.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  if (step) stepIndex = Number(step.dataset.step);
+  if (person) personId = person.dataset.person;
+  if (agenda) agendaId = agenda.dataset.agenda;
+  if (event.target.id === 'ai') showAi = true;
+  if (step || person || agenda || event.target.id === 'ai') paint();
+});
+
+document.querySelector('.stack').addEventListener('input', event => {
+  if (event.target.id !== 'ratio') return;
+  ratio = Number(event.target.value);
+  const label = document.getElementById('ratio-label');
+  if (label) label.textContent = ratio + '%';
+  const box = event.target.closest('.rules')?.querySelector('.compare');
+  if (box) box.innerHTML = trialColumns();
+});
+
+document.querySelectorAll('[data-state]').forEach(button => {
+  button.addEventListener('click', () => {
+    mode = button.dataset.state;
+    document.querySelectorAll('[data-state]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    paint();
+  });
+});
+document.querySelectorAll('[data-width]').forEach(button => {
+  button.addEventListener('click', () => {
+    pageWidth = Number(button.dataset.width);
+    document.querySelectorAll('[data-width]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    paint();
+  });
+});
+paint();
+</script>
+</body>
+</html>
