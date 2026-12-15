@@ -3,16 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>体験：報告と確認 | 操作パネルの改良</title>
+<title>体験：医療機器 共同開発 | 操作パネルの改良</title>
 <link rel="stylesheet" href="panel.css">
 <link rel="stylesheet" href="stage.css">
 </head>
 <body class="stage-host">
 <div class="stage-page" data-pane="phone" id="stage-root">
-  <div class="stage-bar">
-    <a href="/">← 参加者のみ</a>
-    <h1>体験：報告と確認</h1>
-    <a href="/admin">管理のみ</a>
+  <div class="stage-bar stage-demo-bar">
+    <a href="/">参加者のみ</a>
+    <h1>医療機器共同開発DAO</h1>
+    <div class="stage-demo-controls">
+      <label>左の人物<select id="stage-phone-person"></select></label>
+      <label>右の担当<select id="admin-staff"></select></label>
+      <label>経過期間<select id="stage-asof">
+        <option value="now">いま</option>
+        <option value="seed">初期（共有資料のみ）</option>
+        <option value="approve">承認直後まで</option>
+        <option value="grant">1票付与まで</option>
+        <option value="vote">投票まで</option>
+      </select></label>
+      <button type="button" id="stage-reset">デモを初期化する</button>
+      <a href="/admin">管理のみ</a>
+    </div>
   </div>
   <div class="stage-mobile-switch" role="group" aria-label="画面の切替">
     <button type="button" data-stage-pane="phone" aria-pressed="true">スマホ</button>
@@ -21,7 +33,7 @@
   <div class="stage-layout">
     <div class="stage-phone-col">
       <div class="stage-device" aria-label="参加者のスマホ" id="phone-root">
-        <div class="stage-device-status"><span id="phone-clock"></span><span>共同開発DAO</span></div>
+        <div class="stage-device-status"><span id="phone-clock"></span><span>共同開発</span></div>
         <div class="stage-screen">
           <header class="stage-phone-top">
             <span class="stage-phone-brand">操作パネルの改良</span>
@@ -35,19 +47,21 @@
         <div class="stage-device-home" aria-hidden="true"></div>
       </div>
     </div>
-    <div class="stage-pc" aria-label="ケアチームのパソコン" id="admin-root">
+    <div class="stage-pc" aria-label="共同開発の管理" id="admin-root">
       <div class="stage-pc-bar">
         <span class="stage-pc-dots" aria-hidden="true"></span>
-        <span>共同開発の管理</span>
-        <label>担当<select id="admin-staff"></select></label>
+        <span>共同開発プロジェクト管理</span>
       </div>
       <section class="stage-pc-screen">
         <nav class="stage-admin-nav" aria-label="管理のメニュー">
-          <button type="button" data-stage-admin="home" aria-current="page">いまの判断</button>
-          <button type="button" data-stage-admin="trace">案件の進み</button>
-          <button type="button" data-stage-admin="trial">ルール・試算</button>
+          <button type="button" data-stage-admin="overview" aria-current="page">概要</button>
+          <button type="button" data-stage-admin="progress">開発状況</button>
+          <button type="button" data-stage-admin="merit">貢献評価</button>
+          <button type="button" data-stage-admin="ballot">投票</button>
+          <button type="button" data-stage-admin="people">参加者</button>
+          <button type="button" data-stage-admin="rules">評価ルール</button>
         </nav>
-        <h2 class="stage-headline" id="stage-headline">佐藤さんの報告はまだ届いていません。</h2>
+        <h2 class="stage-headline" id="stage-headline">佐藤さんの検証報告は、まだ届いていません。</h2>
         <div id="admin-status" role="status"></div>
         <div class="stage-admin-workspace">
           <main id="admin-screen"></main>

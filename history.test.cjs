@@ -52,3 +52,16 @@ test('役割外、異なる議題、重複確定を拒否。後日判明した�
  assert.deepEqual(values(score(s,6,60)),[10,0,0]);assert.equal(s.checks.length,2);
  assert.deepEqual(values(score(s,5,60)),[6,4,0]);
 });
+test('意見と別人2人の賛同で議題が開き、自己賛同は拒否',()=>{
+ const s={opinions:[],endorsements:[],sequence:0};
+ const id=H.addOpinion(s,'sato','隣のボタンに触れた',time(1));
+ assert.ok(id);
+ assert.equal(H.canEndorse(s,'sato',id),false);
+ assert.equal(H.endorse(s,'sato',id,time(1)),false);
+ assert.equal(H.endorse(s,'tanaka',id,time(2)),true);
+ assert.equal(s.agendaOpenedFrom,undefined);
+ assert.equal(H.endorse(s,'ito',id,time(3)),true);
+ assert.equal(s.agendaOpenedFrom,id);
+ assert.equal(H.endorse(s,'ito',id,time(4)),false);
+ assert.equal(H.endorsementCount(s,id),2);
+});

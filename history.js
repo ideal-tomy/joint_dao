@@ -4,6 +4,31 @@ const PanelHistory = (() => {
   const results = ['改善','変化なし','悪化','判断できない'];
   const adoption = s => s.adoption || (s.grant && {...s.grant,legacy:true});
   const until = (item,at) => item && Date.parse(item.at)<=at;
+  const opinionsOf = s => s.opinions || [];
+  const endorsementsOf = s => s.endorsements || [];
+  const endorsementCount = (s, opinionId) => endorsementsOf(s).filter(x => x.opinionId === opinionId).length;
+  function canEndorse(s, actor, opinionId) {
+    const op = opinionsOf(s).find(x => x.id === opinionId);
+    if (!op || op.by === actor) return false;
+    return !endorsementsOf(s).some(x => x.opinionId === opinionId && x.by === actor);
+  }
+  function addOpinion(s, actor, text, at) {
+    const body = String(text || '').trim();
+    if (!body || !actor) return false;
+    s.opinions = opinionsOf(s);
+    s.endorsements = endorsementsOf(s);
+    s.sequence = (s.sequence || 0) + 1;
+    const id = 'op-' + s.sequence;
+    s.opinions.push({id, by: actor, text: body, at});
+    return id;
+  }
+  function endorse(s, actor, opinionId, at) {
+    if (!canEndorse(s, actor, opinionId)) return false;
+    s.endorsements = endorsementsOf(s);
+    s.endorsements.push({opinionId, by: actor, at});
+    if (endorsementCount(s, opinionId) >= 2) s.agendaOpenedFrom = opinionId;
+    return true;
+  }
   function evaluate(s,at,percent,scenario='記録どおり'){
     if (!Number.isInteger(percent)||percent<0||percent>100) throw Error('割合は0〜100%で指定してください。');
     const report=s.reports.filter(x=>until(x,at)).at(-1);
@@ -55,6 +80,6 @@ const PanelHistory = (() => {
   function day(at){
     return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date(at));
   }
-  return {evaluate,decide,adoption,results,day};
+  return {evaluate,decide,adoption,results,day,opinionsOf,endorsementsOf,endorsementCount,canEndorse,addOpinion,endorse};
 })();
 if(typeof module!=='undefined')module.exports=PanelHistory;
